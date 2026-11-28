@@ -12,16 +12,16 @@
 
 ## 版本與下載
 
-目前測試分支版本：**2.32-tw.1-test.4**（`neo-test`）。同步上游 10 個提交至 `db117cb2`，新增 GGUF NVFP4、改善量化權重載入、JSON 構圖與模型清單。JSON 編輯器保留獨立頁籤與跨頁傳送，整合欄位連動、背景參考及畫布縮放，補齊繁中。保留 Intel XPU／WD14 OpenVINO 隔離。GPU 實機尚待驗證。[更新說明](docs/releases/2.32-tw.1-test.4.md)。
+目前測試分支版本為 **2.33-dnt.1-test.1**（`neo-test`）。DNT 繁中整合版同步至上游 Forge Neo 2.33，移除 ERNIE-Image 原生支援，保留獨立 JSON 構圖頁籤與 CUDA／XPU／OpenVINO 隔離。[更新說明](docs/releases/2.33-dnt.1-test.1.md)。
 
-- [測試 ZIP（含 Git）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1-test.4/neo-test.zip)
+- [上一版測試 ZIP（含 Git）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1-test.4/neo-test.zip)
 
 目前正式發布版本：**2.32-tw.1**（上游 2.32），新增 ANIMA RGBA、Moss-Image 編輯、XYZ 文字編碼器比較，整合 Intel WD14 OpenVINO GPU 辨識與繁中翻譯。
 
 - [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1/neo.zip)
 - [2.32-tw.1 正式發布頁與更新說明](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.32-tw.1)
 - [2.30-tw.1 上一正式版](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.30-tw.1)
-- [最新測試版發布紀錄](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.32-tw.1-test.4)
+- [測試版發布紀錄與 ZIP](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases)
 
 新版 **Release 附件 `neo.zip`** 包含 Git 資訊；安裝 Git 後，在解壓的專案資料夾執行 `git pull` 即可更新正式分支 `neo`。GitHub 的 Source code ZIP／Code → Download ZIP 仍不包含 Git 資訊，舊 ZIP 不會自動取得此功能。已有安裝請使用原有 Git 更新方式，不要用 ZIP 覆蓋個人模型或設定。
 

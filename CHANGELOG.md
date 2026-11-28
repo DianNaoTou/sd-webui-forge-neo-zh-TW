@@ -2,6 +2,11 @@
 
 本專案的重要變更會記錄在此處。
 
+## 2.33-dnt.1-test.1（2026-11-28）
+
+- 同步 Forge Neo 2.33 至 6d5aa3bc，跟隨上游移除 ERNIE-Image 原生支援與模型清單項目。
+- 採用 DNT 版本命名，保留繁中、JSON Builder 與 CUDA／XPU／OpenVINO 隔離。[測試結果與回退說明](docs/releases/2.33-dnt.1-test.1.md)。
+
 ## 2.32-tw.1-test.4（2026-11-21）
 
 - 同步上游 `e67193d9..db117cb2` 的 10 個提交：GGUF NVFP4 解碼／Tensor Core 路徑、量化權重載入與 pin_memory 修正、模型清單容錯、進度條日誌及 CodeFormer 選用套件。
