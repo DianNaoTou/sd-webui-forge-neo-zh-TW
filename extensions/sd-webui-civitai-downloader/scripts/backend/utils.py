@@ -5,20 +5,191 @@ import requests
 from urllib.parse import urlparse, parse_qs
 from modules import shared
 
+FOLDER_CONVENTIONS = {
+    "ComfyUI": {
+        "Checkpoint": ["diffusion_models", "checkpoints"],
+        "LORA": ["loras", "lora"],
+        "LyCORIS": ["loras", "lora"],
+        "LoCon": ["loras", "lora"],
+        "LoHa": ["loras", "lora"],
+        "DoRA": ["loras", "lora"],
+        "Controlnet": ["controlnet"],
+        "Upscaler": ["upscale_models"],
+        "VAE": ["vae"],
+        "TextualInversion": ["embeddings"],
+        "Hypernetwork": ["hypernetworks"],
+    },
+    "Forge": {
+        "Checkpoint": ["Stable-diffusion"],
+        "LORA": ["Lora"],
+        "LyCORIS": ["Lora"],
+        "LoCon": ["Lora"],
+        "LoHa": ["Lora"],
+        "DoRA": ["Lora"],
+        "Controlnet": ["ControlNet"],
+        "Upscaler": ["ESRGAN"],
+        "VAE": ["VAE"],
+        "TextualInversion": ["embeddings"],
+        "Hypernetwork": ["hypernetworks"],
+    },
+}
+
+def _dedupe_paths(paths):
+    seen = set()
+    result = []
+    for path in paths:
+        key = os.path.normcase(os.path.abspath(path))
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(path)
+    return result
+
+def get_default_folder_convention():
+    """Pick a sensible default from the folders that already exist."""
+    if any(os.path.isdir(os.path.join("models", folder)) for folder in ("loras", "diffusion_models")):
+        return "ComfyUI"
+    return "Forge"
+
+def get_folder_convention():
+    convention = getattr(shared.opts, "civitai_folder_convention", None)
+    if convention not in FOLDER_CONVENTIONS:
+        convention = get_default_folder_convention()
+    return convention
+
 def get_model_folders():
+    """Return the save folder for each model type using the selected convention."""
+    layout = FOLDER_CONVENTIONS[get_folder_convention()]
+    folders = {}
+    for model_type, names in layout.items():
+        candidates = [os.path.join("models", name) for name in names]
+        folders[model_type] = next(
+            (folder for folder in candidates if os.path.isdir(folder)),
+            candidates[0],
+        )
+    for model_type, option in (("LyCORIS", "civitai_folder_lycoris"), ("LoCon", "civitai_folder_locon")):
+        configured = getattr(shared.opts, option, "Lora")
+        if configured and configured != "Lora":
+            folders[model_type] = os.path.join("models", configured)
+    return folders
+
+DOWNLOADABLE_EXTENSIONS = (".safetensors", ".ckpt", ".pth", ".gguf")
+
+def get_downloadable_files(files):
+    """Return supported model files, primary/default first."""
+    files = files or []
+    model_files = [f for f in files if (f.get("type") or "Model") == "Model"]
+    if not model_files:
+        model_files = files
+    supported = [
+        f for f in model_files
+        if (f.get("name") or "").lower().endswith(DOWNLOADABLE_EXTENSIONS)
+        and f.get("downloadUrl")
+    ]
+    primary = [f for f in supported if f.get("primary")]
+    others = [f for f in supported if not f.get("primary")]
+    return primary + others
+
+def get_default_download_file(files):
+    supported = get_downloadable_files(files)
+    return supported[0] if supported else None
+
+def get_scan_folder_candidates():
+    """Return every known folder name for scanning, across both conventions."""
+    def paths(*names):
+        return _dedupe_paths([os.path.join("models", name) for name in names])
+
     return {
-        "Checkpoint": os.path.join("models", "Stable-diffusion"),
-        "LORA": os.path.join("models", "Lora"),
-        "LyCORIS": os.path.join("models", getattr(shared.opts, "civitai_folder_lycoris", "Lora")),
-        "LoCon": os.path.join("models", getattr(shared.opts, "civitai_folder_locon", "Lora")),
-        "LoHa": os.path.join("models", "Lora"),
-        "DoRA": os.path.join("models", "Lora"),
-        "Controlnet": os.path.join("models", "ControlNet"),
-        "Upscaler": os.path.join("models", "ESRGAN"),
-        "VAE": os.path.join("models", "VAE"),
-        "TextualInversion": os.path.join("models", "embeddings"),
-        "Hypernetwork": os.path.join("models", "hypernetworks"),
+        "Checkpoint": paths("Stable-diffusion", "checkpoints", "diffusion_models", "unet"),
+        "LORA": paths("Lora", "loras", "lora"),
+        "LyCORIS": paths("Lora", "loras", "lora", getattr(shared.opts, "civitai_folder_lycoris", "Lora") or "Lora"),
+        "LoCon": paths("Lora", "loras", "lora", getattr(shared.opts, "civitai_folder_locon", "Lora") or "Lora"),
+        "LoHa": paths("Lora", "loras", "lora"),
+        "DoRA": paths("Lora", "loras", "lora"),
+        "Controlnet": paths("ControlNet", "controlnet"),
+        "Upscaler": paths("ESRGAN", "upscale_models"),
+        "VAE": paths("VAE", "vae"),
+        "TextualInversion": paths("embeddings"),
+        "Hypernetwork": paths("hypernetworks"),
     }
+
+def get_all_model_folders():
+    """Return every existing candidate folder for each model type.
+
+    Used by the scanners so models are found regardless of whether the
+    install uses A1111 or ComfyUI-style folder names. Folders resolving to
+    the same real path (junctions/symlinks) are only returned once.
+    """
+    result = {}
+    seen = set()
+    for model_type, candidates in get_scan_folder_candidates().items():
+        folders = []
+        for folder in candidates:
+            if not os.path.isdir(folder):
+                continue
+            real = os.path.normcase(os.path.realpath(folder))
+            if real in seen:
+                continue
+            seen.add(real)
+            folders.append(folder)
+        if folders:
+            result[model_type] = folders
+    return result
+
+def get_model_folder_roots():
+    """Return all model folders that can be used as download destinations."""
+    roots = set(get_model_folders().values())
+    for folders in get_all_model_folders().values():
+        roots.update(folders)
+    return sorted(roots)
+
+def _normalize_model_name(name):
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+def find_matching_subfolder(folder, base_model):
+    """Return a direct sub-folder of ``folder`` matching Civitai's base model.
+
+    Matching is case-insensitive and ignores spaces/punctuation, so
+    "SD 1.5" matches "SD15" and "Krea 2" matches "Krea2". Folder names that
+    are a prefix of the base model also match, so "SDXL" is used for
+    "SDXL 1.0" and "Flux" for "Flux.1 D".
+    """
+    base_norm = _normalize_model_name(base_model)
+    if not base_norm or not os.path.isdir(folder):
+        return None
+
+    try:
+        with os.scandir(folder) as entries:
+            entries = sorted(entries, key=lambda entry: entry.name.lower())
+    except OSError:
+        return None
+
+    exact = []
+    normalized = []
+    prefixed = []
+    for entry in entries:
+        try:
+            if not entry.is_dir():
+                continue
+        except OSError:
+            continue
+        name_norm = _normalize_model_name(entry.name)
+        if not name_norm:
+            continue
+        if entry.name.lower() == base_model.lower():
+            exact.append(entry.path)
+        elif name_norm == base_norm:
+            normalized.append(entry.path)
+        elif len(name_norm) >= 3 and base_norm.startswith(name_norm):
+            prefixed.append((len(name_norm), entry.path))
+
+    for matches in (exact, normalized):
+        if matches:
+            return matches[0]
+    if prefixed:
+        prefixed.sort(key=lambda match: match[0], reverse=True)
+        return prefixed[0][1]
+    return None
 
 def get_civitai_api_key():
     return getattr(shared.opts, "civitai_api_key", "")

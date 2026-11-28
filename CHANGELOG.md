@@ -2,6 +2,10 @@
 
 本專案的重要變更會記錄在此處。
 
+## 2.33-dnt.1-test.2（2026-11-28）
+
+- 整合 Civitai Downloader 1.4.0、Prompt All-in-One Neo v0.4.0 與 ADetailer-Neo af228eba，保留繁中與現有相容處理。[驗證與回退說明](docs/releases/2.33-dnt.1-test.2.md)。
+
 ## 2.33-dnt.1-test.1（2026-11-28）
 
 - 同步 Forge Neo 2.33 至 6d5aa3bc，跟隨上游移除 ERNIE-Image 原生支援與模型清單項目。

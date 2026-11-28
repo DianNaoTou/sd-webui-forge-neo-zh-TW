@@ -8,8 +8,9 @@ import time
 import json
 from urllib.parse import urlparse, parse_qs, urlunparse
 from modules import script_callbacks, shared as _shared
-from scripts.backend.utils import get_model_folders, get_civitai_api_key, get_civitai_model_info, save_preview_and_metadata
-from scripts.backend import metadata, delete_model
+from scripts.backend.utils import get_model_folders, get_model_folder_roots, find_matching_subfolder, get_downloadable_files, get_default_download_file, get_civitai_api_key, get_civitai_model_info, save_preview_and_metadata
+from scripts.backend import metadata, delete_model, download_status
+from scripts.backend.download_status import reset_status, set_status
 from scripts.settings import on_ui_settings
 from scripts.backend.check_missing_info import check_missing_info
 from scripts.backend.check_model_updates import check_model_updates
@@ -26,6 +27,8 @@ def get_package_version():
         return 'unknown'
 
 VERSION = get_package_version()
+
+AUTO_SAVE_FOLDER = "Auto (based on model type)"
 
 def parse_civitai_model_and_version_id(input_str):
     if input_str.strip().isdigit():
@@ -148,28 +151,32 @@ def cancel_download(model_id):
 
 
 def download_civitai_model_with_progress(
-    model_id, model_version_id=None, progress=gr.Progress(), selected_preview_url=None, save_folder=None
+    model_id, model_version_id=None, selected_preview_url=None, save_folder=None, file_info=None
 ):
     """
     The cancel button should set DOWNLOAD_CANCEL_FLAGS[model_id] = True.
+    Live progress is exposed through /sd-webui-model-downloader/api/download_status
+    and polled by javascript/download_progress.js.
     """
-    # Clear output at the start of a new download
-    yield gr.update(value=ui_text('Preparing…')), gr.update(value="")
+    reset_status(active=True, phase="starting", message=ui_text("Preparing…"))
+    yield ""
+
     api_key = get_civitai_api_key()
     # Reset cancellation flag at the start
     DOWNLOAD_CANCEL_FLAGS[model_id] = False
 
+    def fail(message):
+        DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
+        set_status(active=False, phase="error", message=ui_text("Download failed"))
+        return message
+
     try:
         data = get_civitai_model_info(model_id, api_key=api_key)
     except Exception as e:
-        # Clean up flag on error
-        DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-        yield gr.update(value=ui_text('Error')), gr.update(
-            value=ui_text('Error: {0}', str(e))
-        )
+        yield fail(ui_text('Error: {0}', str(e)))
         return
 
-    model_versions = data.get("modelVersions", [])
+    model_versions = (data or {}).get("modelVersions", [])
     version = None
     if model_version_id:
         for v in model_versions:
@@ -177,39 +184,29 @@ def download_civitai_model_with_progress(
                 version = v
                 break
         if not version:
-            DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-            yield (
-                gr.update(value=ui_text('Error')),
-                gr.update(
-                    value=ui_text('Version ID {1} not found for model {0}.', model_id, model_version_id)
-                ),
-            )
+            yield fail(ui_text('Version ID {1} not found for model {0}.', model_id, model_version_id))
             return
     else:
         if model_versions:
             version = model_versions[0]
         else:
-            DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-            yield gr.update(value=ui_text('Error')), gr.update(
-                value=ui_text('This model has no available versions.')
-            )
+            yield fail(ui_text('This model has no available versions.'))
             return
 
     model_type = data.get("type", "Checkpoint")
-    valid_extensions = {".safetensors", ".pth", ".ckpt"}
-    model_files = [
-        f for f in version["files"]
-        if any(f["name"].lower().endswith(ext) for ext in valid_extensions)
-    ]
-
-    if not model_files:
-        DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-        yield gr.update(value=ui_text('Error')), gr.update(
-            value=ui_text('This version has no downloadable model files.')
+    files = get_downloadable_files(version.get("files", []))
+    if file_info:
+        file_info = next(
+            (item for item in files if item.get("id") == file_info.get("id")
+             and item.get("name") == file_info.get("name")),
+            None,
         )
+    else:
+        file_info = files[0] if files else None
+    if not file_info or not file_info.get("downloadUrl") or not file_info.get("name"):
+        yield fail(ui_text('This version has no downloadable model files.'))
         return
 
-    file_info = model_files[0]
     download_url = file_info["downloadUrl"]
     filename = file_info["name"]
 
@@ -222,13 +219,21 @@ def download_civitai_model_with_progress(
 
     filename = sanitize_filename(filename)
 
-    if save_folder and save_folder not in ('Auto Select (by model type)', '自動選擇（依模型類型）'):
+    if save_folder not in (None, "", AUTO_SAVE_FOLDER, "Auto Select (by model type)", "自動選擇（依模型類型）"):
         folder = save_folder
     else:
         MODEL_FOLDERS = get_model_folders()
-        folder = MODEL_FOLDERS.get(model_type, os.path.join("models", "Stable-diffusion"))
+        folder = MODEL_FOLDERS.get(
+            model_type,
+            MODEL_FOLDERS.get("Checkpoint", os.path.join("models", "Stable-diffusion")),
+        )
+        subfolder = find_matching_subfolder(folder, version.get("baseModel", ""))
+        if subfolder:
+            folder = subfolder
+            print(f"Auto-selected sub-folder for base model {version.get('baseModel')}: {folder}")
     os.makedirs(folder, exist_ok=True)
     dest_path = os.path.join(folder, filename)
+    set_status(filename=filename, model_type=model_type)
 
     if os.path.exists(dest_path):
         msg = ui_text('Model already exists: {0}', dest_path)
@@ -240,7 +245,8 @@ def download_civitai_model_with_progress(
             preview_url = version["images"][0]["url"]
         save_preview_and_metadata(folder, filename, data, preview_url, version)
         DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-        yield gr.update(value=msg), gr.update(value=msg)
+        set_status(active=False, phase="done", message=ui_text("Download complete"), percent=100.0)
+        yield msg
         return
 
     headers = {}
@@ -259,17 +265,20 @@ def download_civitai_model_with_progress(
         pass
 
     try:
-        r = None
-        try:
-            r = robust_get(download_url, headers=headers, stream=True)
-        except Exception as e:
-            raise
+        r = robust_get(download_url, headers=headers, stream=True)
 
-        with r as r:
+        with r:
             r.raise_for_status()
             total = int(r.headers.get("content-length", 0))
             chunk_size = 8192 * 4  # 32KB
-            update_interval = 1024 * 1024 * 10  # 10MB
+            set_status(
+                phase="downloading",
+                total=total,
+                downloaded=0,
+                percent=0.0,
+                speed=0.0,
+                eta=0.0,
+            )
 
             print(f"\nDownloading {filename} ({model_type}) from {download_url}")
             print(f"Total size: {total // 1024 // 1024}MB")
@@ -277,7 +286,7 @@ def download_civitai_model_with_progress(
             with open(dest_path, "wb") as f:
                 downloaded = 0
                 last_update = 0
-                last_progress = 0
+                last_status_update = 0
                 start_time = time.time()
 
                 while True:
@@ -293,19 +302,25 @@ def download_civitai_model_with_progress(
                         except Exception as cleanup_err:
                             print(f"Failed to remove partial file: {cleanup_err}")
                         DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-                        yield (
-                            gr.update(value=ui_text('Cancelled')),
-                            gr.update(
-                                value=ui_text('Download cancelled and incomplete file removed: {0}', filename)
-                            ),
+                        msg = ui_text('Download cancelled and incomplete file removed: {0}', filename)
+                        set_status(
+                            active=False,
+                            phase="cancelled",
+                            message=msg,
+                            downloaded=downloaded,
+                            total=total,
+                            percent=(downloaded / total * 100) if total else 0.0,
+                            speed=0.0,
+                            eta=0.0,
                         )
+                        yield msg
                         return
 
                     f.write(chunk)
                     downloaded += len(chunk)
+                    now = time.time()
 
                     # Terminal progress bar
-                    now = time.time()
                     if now - last_update > 0.5 or downloaded == total:
                         mb_downloaded = downloaded / 1024 / 1024
                         mb_total = total / 1024 / 1024 if total else 0
@@ -328,27 +343,30 @@ def download_civitai_model_with_progress(
                         )
                         last_update = now
 
-                    # Gradio progress
-                    progress_str = ui_text('Downloading…')
-                    if (
-                        downloaded - last_progress > update_interval
-                        or downloaded == total
-                    ):
-                        progress((downloaded / total) if total else 0)
-                        yield (
-                            gr.update(
-                                value=(
-                                    ui_text('Downloading: {0}KB/{1}KB ({2:.1f}%)', downloaded // 1024, total // 1024 if total else '?', downloaded / total * 100)
-                                    if total
-                                    else ""
-                                )
-                            ),
-                            gr.update(value=progress_str),
+                    if now - last_status_update >= 0.5 or downloaded == total:
+                        elapsed = now - start_time
+                        speed = (downloaded / elapsed) if elapsed > 0 else 0.0
+                        eta = ((total - downloaded) / speed) if speed > 0 and total else 0.0
+                        set_status(
+                            phase="downloading",
+                            downloaded=downloaded,
+                            total=total,
+                            percent=(downloaded / total * 100) if total else 0.0,
+                            speed=speed,
+                            eta=eta,
                         )
-                        last_progress = downloaded
+                        last_status_update = now
 
                 print()  # Newline after terminal progress
             print(f"\nDownloaded to {dest_path}")
+
+        set_status(
+            phase="saving",
+            message="Saving preview and metadata...",
+            percent=100.0,
+            speed=0.0,
+            eta=0.0,
+        )
 
         # After download, save preview and metadata
         # Use selected preview URL if provided, otherwise fall back to first image
@@ -357,27 +375,52 @@ def download_civitai_model_with_progress(
             preview_url = version["images"][0]["url"]
         save_preview_and_metadata(folder, filename, data, preview_url, version)
         DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-        yield gr.update(value=ui_text('Done')), gr.update(
-            value=ui_text('Civitai {0} model downloaded to: {1}', model_type, dest_path)
+        msg = ui_text('Civitai {0} model downloaded to: {1}', model_type, dest_path)
+        set_status(
+            active=False,
+            phase="done",
+            message=ui_text("Download complete"),
+            downloaded=downloaded,
+            total=total or downloaded,
+            percent=100.0,
+            speed=0.0,
+            eta=0.0,
         )
-        time.sleep(0.2)
+        yield msg
     except Exception as e:
-        DOWNLOAD_CANCEL_FLAGS.pop(model_id, None)
-        yield gr.update(value=ui_text('Error')), gr.update(
-            value=ui_text('Error downloading from Civitai: {0}', str(e))
-        )
+        yield fail(ui_text("Error downloading from Civitai: {0}", str(e)))
 
 
-def download_model(model_state, preview_urls_state, preview_selection, save_folder, progress=gr.Progress()):
-    # Accept selector values submitted by older Chinese test builds.
+def download_model(
+    model_state,
+    preview_urls_state,
+    preview_selection,
+    save_folder=None,
+    file_selection=None,
+    files_state=None,
+):
     preview_selection = {"預覽圖 1": "Preview 1", "預覽圖 2": "Preview 2"}.get(preview_selection, preview_selection)
     # model_state: (model_id, model_version_id)
     # preview_urls_state: (preview1_url, preview2_url)
     if not model_state or not model_state[0]:
-        yield gr.update(value=ui_text('Error')), gr.update(
-            value=ui_text('Check the model first.')
-        )
+        message = ui_text('Check the model first.')
+        set_status(active=False, phase="error", message=ui_text("Download failed"))
+        yield message
         return
+    if not save_folder:
+        save_folder = AUTO_SAVE_FOLDER
+    selected_file = None
+    if isinstance(files_state, dict):
+        selected_file = files_state.get(file_selection)
+        if not selected_file:
+            selected_file = next(iter(files_state.values()), None)
+    elif files_state:
+        try:
+            selected_file = files_state[int(file_selection)]
+        except (TypeError, ValueError, IndexError):
+            selected_file = None
+        if not selected_file:
+            selected_file = get_default_download_file(files_state)
     model_id, model_version_id = model_state
     # Determine which preview URL to use
     selected_preview_url = None
@@ -394,8 +437,63 @@ def download_model(model_state, preview_urls_state, preview_selection, save_fold
             selected_preview_url = preview1_url
 
     yield from download_civitai_model_with_progress(
-        model_id, model_version_id, progress, selected_preview_url, save_folder
+        model_id, model_version_id, selected_preview_url, save_folder, selected_file
     )
+
+
+def format_file_size(size_kb):
+    try:
+        size_kb = float(size_kb)
+    except (TypeError, ValueError):
+        return ""
+    size_mb = size_kb / 1024
+    if size_mb < 1024:
+        return f"{size_mb:.0f} MB"
+    return f"{size_mb / 1024:.2f} GB"
+
+
+def build_file_choices(files):
+    """Build string choices and a label -> file lookup for the file dropdown.
+
+    Gradio 3.43 Dropdown choices must be plain strings, so labels carry the
+    details and the lookup state maps the selected label back to the file.
+    """
+    downloadable = get_downloadable_files(files)
+    choices = []
+    lookup = {}
+    for index, file_info in enumerate(downloadable):
+        metadata = file_info.get("metadata") or {}
+        details = [
+            str(value)
+            for value in (
+                metadata.get("format"),
+                metadata.get("quantType"),
+                metadata.get("fp"),
+                metadata.get("size"),
+            )
+            if value
+        ]
+        label = file_info.get("name") or "Unnamed file"
+        if details:
+            label += " — " + " · ".join(details)
+        size = format_file_size(file_info.get("sizeKB"))
+        if size:
+            label += f" · {size}"
+        if index == 0:
+            label += " (default)"
+        unique_label = label
+        suffix = 2
+        while unique_label in lookup:
+            unique_label = f"{label} ({suffix})"
+            suffix += 1
+        choices.append(unique_label)
+        lookup[unique_label] = file_info
+    default_value = choices[0] if choices else None
+    return choices, lookup, default_value
+
+
+def section_title(text):
+    return gr.HTML(f'<div class="civitai-section-title">{text}</div>')
 
 
 def on_ui_tabs():
@@ -432,16 +530,60 @@ def on_ui_tabs():
         gr.HTML(
             f"""
         <style>
-        /* Remove the glowing border and animation from the Output gr.Textbox */
-        #ota_textbox > .generating,
-        #ota_progress > .generating,
-        #ota_progress > .wrap.full {{
+        .civitai-section-title {{
+            margin: 20px 0 10px;
+            padding: 0 0 5px 8px;
+            border-left: 3px solid var(--button-primary-background-fill, var(--button-primary-background, #4caf50));
+            border-bottom: 1px solid var(--border-color-primary, rgba(128, 128, 128, 0.35));
+            font-size: 1.12em;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            line-height: 1.3;
+        }}
+        /* Remove the glowing border and animation from the Output area */
+        #ota_textbox > .generating {{
             display: none !important;
         }}
         #ota_textbox {{
             border: var(--input-border-width) solid var(--input-border-color);
             border-radius: var(--input-radius);
             padding: 5px 0 5px 10px;
+            font-size: 1.05em;
+        }}
+        #ota_download_status {{
+            min-height: 0;
+            padding: 0;
+        }}
+        #ota_download_status .ota-progress-title {{
+            font-size: 1.1em;
+            word-break: break-all;
+        }}
+        #ota_download_status .ota-progress-detail {{
+            font-size: 1em;
+            color: var(--body-text-color-subdued, #888);
+            margin-top: 2px;
+        }}
+        #ota_download_status .ota-progress-track {{
+            height: 8px;
+            margin-top: 6px;
+            background: var(--input-border-color, #ccc);
+            border-radius: 4px;
+            overflow: hidden;
+        }}
+        #ota_download_status .ota-progress-fill {{
+            height: 100%;
+            width: 0;
+            background: var(--button-primary-background-fill, var(--button-primary-background, #4caf50));
+            transition: width 0.2s linear;
+        }}
+        #ota_download_status.ota-progress-error .ota-progress-fill {{
+            background: #d9534f;
+        }}
+        #ota_download_status.ota-progress-done .ota-progress-fill {{
+            background: #3c9d3c;
+        }}
+        #ota_download_status.ota-progress-cancelled .ota-progress-fill {{
+            background: #c98a1b;
         }}
         </style>
         {extra_css}
@@ -449,7 +591,7 @@ def on_ui_tabs():
         )
         with gr.Row():
             with gr.Column(variant="panel"):
-                gr.Markdown('#### Select Model')
+                section_title("Model Selection")
                 model_url = gr.Textbox(
                     label='Civitai Model URL or ID',
                     placeholder='E.g. 12345 or https://civitai.com/models/12345/...',
@@ -457,15 +599,23 @@ def on_ui_tabs():
                     elem_id="model_url_input",
                 )
                 with gr.Row():
-                    check_btn = gr.Button('Check Model', variant="secondary")
-                gr.Markdown('#### Information Tools')
+                    check_btn = gr.Button("Check Model", variant="secondary")
+                section_title("Information Tools")
                 with gr.Row():
-                    check_missing_btn = gr.Button('Check Missing Model Information (previews, metadata)', variant="secondary")
-                    check_updates_btn = gr.Button('Check Model Updates', variant="secondary")
+                    check_missing_btn = gr.Button("Check Missing Model Information (previews, metadata)", variant="secondary")
+                    check_updates_btn = gr.Button("Check Model Updates", variant="secondary")
+                section_title("File / Quant")
+                file_selector = gr.Dropdown(
+                    label="Download file",
+                    choices=[],
+                    value=None,
+                    interactive=False,
+                    info="Pick a specific file when the version offers multiple formats or quants. The primary/default file is preselected.",
+                )
 
                 if getattr(_shared.opts, "civitai_enable_folder_selector", False):
-                    gr.Markdown('#### Save Folder')
-                    folder_choices = sorted(set(get_model_folders().values()))
+                    section_title("Destination Folder")
+                    folder_choices = get_model_folder_roots()
                     subfolders = set()
                     for folder in folder_choices:
                         abs_folder = os.path.abspath(folder)
@@ -476,26 +626,27 @@ def on_ui_tabs():
                                     subfolders.add(sub_rel)
                     all_folders = sorted(set(folder_choices) | subfolders)
                     save_folder = gr.Dropdown(
-                        choices=['Auto Select (by model type)'] + all_folders,
-                        value='Auto Select (by model type)',
-                        label='Save to Folder',
+                        choices=[AUTO_SAVE_FOLDER] + all_folders,
+                        value=AUTO_SAVE_FOLDER,
+                        label="Save to Folder",
+                        info="Auto uses the model type folder, then a matching base-model sub-folder if one exists.",
                         interactive=True,
                     )
                 else:
-                    save_folder = gr.State(value='Auto Select (by model type)')
+                    save_folder = gr.State(value=AUTO_SAVE_FOLDER)
 
-                gr.Markdown('#### Download Controls')
+                section_title("Download Controls")
                 with gr.Row():
                     cancel_btn = gr.Button('Cancel', variant="stop", scale=1)
                     download_btn = gr.Button(
                         'Download', interactive=False, variant="primary", scale=2
                     )
 
-                progress_label = gr.Label(label='Progress', elem_id="ota_progress")
-                output = gr.Markdown(label='Output Messages', elem_id="ota_textbox")
+                download_progress = gr.HTML(elem_id="ota_download_status")
+                output = gr.Markdown(label="Output Messages", elem_id="ota_textbox")
 
             with gr.Column(variant="panel"):
-                gr.Markdown('#### Model Previews and Information')
+                section_title("Model Previews and Information")
                 with gr.Row():
                     preview1 = gr.Image(
                         label='Preview 1', interactive=False, height=512
@@ -514,6 +665,7 @@ def on_ui_tabs():
 
         model_state = gr.State(value=None)
         preview_urls_state = gr.State(value=None)  # Store (preview1_url, preview2_url)
+        files_state = gr.State(value=None)
         gr.Markdown(
             f"<div style='text-align:center; color:gray;'><center><b>Civitai Model Downloader</b> — v{VERSION} — otacoo</center></div>"
         )
@@ -522,7 +674,7 @@ def on_ui_tabs():
         def get_first_two_preview_images(model_url):
             model_id, model_version_id = parse_civitai_model_and_version_id(model_url)
             if not model_id:
-                return None, None, None, None, ui_text('Could not identify the model ID from the URL or input.')
+                return None, None, None, None, ui_text('Could not identify the model ID from the URL or input.'), []
             api_key = get_civitai_api_key()
             try:
                 model_info = get_civitai_model_info(model_id, api_key=api_key)
@@ -558,21 +710,37 @@ def on_ui_tabs():
                 info_text = ui_text('Model: {0}\nType: {1}{2}\nTags: {3}', model_name, model_type if model_type != 'Unknown' else ui_text('Unknown'), base_line, tags_str)
                 if model_version_id:
                     info_text += ui_text('\nVersion ID: {0}', model_version_id)
-                return img1, img2, model_id, model_version_id, info_text
+                files = version.get("files", []) if version else []
+                return img1, img2, model_id, model_version_id, info_text, files
             except Exception as e:
-                return None, None, None, None, ui_text('Error checking model: {0}', str(e))
+                return None, None, None, None, ui_text('Error checking model: {0}', str(e)), []
 
         def check_and_update(url):
-            img1, img2, model_id, model_version_id, info_text = get_first_two_preview_images(url)
+            img1, img2, model_id, model_version_id, info_text, files = get_first_two_preview_images(url)
             state = (model_id, model_version_id) if model_id else None
             preview_urls = (img1, img2) if model_id else None
-            download_enabled = bool(model_id)
-            return img1, img2, info_text, state, preview_urls, gr.update(interactive=download_enabled)
+            file_choices, file_lookup, default_file = build_file_choices(files)
+            download_enabled = bool(model_id and file_lookup)
+            file_update = gr.update(
+                choices=file_choices,
+                value=default_file,
+                interactive=bool(file_choices),
+            )
+            return (
+                img1,
+                img2,
+                info_text,
+                state,
+                preview_urls,
+                file_update,
+                file_lookup,
+                gr.update(interactive=download_enabled),
+            )
 
         def cancel_download(state):
             cancelled = False
             # Cancel model download if running
-            if state and state[0] and not DOWNLOAD_CANCEL_FLAGS.get(state[0], False):
+            if state and state[0] in DOWNLOAD_CANCEL_FLAGS and not DOWNLOAD_CANCEL_FLAGS[state[0]]:
                 DOWNLOAD_CANCEL_FLAGS[state[0]] = True
                 cancelled = True
             # Cancel any backend process if running
@@ -583,15 +751,24 @@ def on_ui_tabs():
             except Exception:
                 pass
             if cancelled:
-                return gr.update(value=""), ui_text('Cancelling…')
+                return ui_text('Cancelling…')
             else:
-                return gr.update(value=""), ui_text('There is no active operation to cancel.')
+                return ui_text('There is no active operation to cancel.')
 
         # --- Button bindings ---
         check_btn.click(
             fn=check_and_update,
             inputs=[model_url],
-            outputs=[preview1, preview2, info, model_state, preview_urls_state, download_btn],
+            outputs=[
+                preview1,
+                preview2,
+                info,
+                model_state,
+                preview_urls_state,
+                file_selector,
+                files_state,
+                download_btn,
+            ],
         )
         def check_missing_info_or_cancel():
             if is_running():
@@ -619,13 +796,20 @@ def on_ui_tabs():
         )
         download_btn.click(
             fn=download_model,
-            inputs=[model_state, preview_urls_state, preview_selection, save_folder],
-            outputs=[progress_label, output],
+            inputs=[
+                model_state,
+                preview_urls_state,
+                preview_selection,
+                save_folder,
+                file_selector,
+                files_state,
+            ],
+            outputs=[output],
         )
         cancel_btn.click(
             fn=cancel_download,
             inputs=[model_state],
-            outputs=[progress_label, output],
+            outputs=[output],
         )
 
     return [(ui_component, 'Model Downloader', "extension_model_dl_tab")]
@@ -635,3 +819,4 @@ script_callbacks.on_ui_tabs(on_ui_tabs)
 script_callbacks.on_ui_settings(on_ui_settings)
 script_callbacks.on_app_started(metadata.on_app_started)
 script_callbacks.on_app_started(delete_model.on_app_started)
+script_callbacks.on_app_started(download_status.on_app_started)

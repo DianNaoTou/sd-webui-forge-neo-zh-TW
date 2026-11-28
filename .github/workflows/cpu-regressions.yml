@@ -30,6 +30,11 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: WD14 browser event regressions
         run: node --test tests/test_tagger_frontend.js tests/test_json_builder.js tests/test_localization_nodes.js tests/test_civitai_localization.js
+      - name: Prompt All-in-One Neo parser and thumbnail regressions
+        run: |
+          npm --prefix extensions/sd-webui-prompt-all-in-one-neo/src ci --ignore-scripts
+          node --test extensions/sd-webui-prompt-all-in-one-neo/tests/prompt-sync.test.cjs extensions/sd-webui-prompt-all-in-one-neo/src/test/*.node-test.js
+          python extensions/sd-webui-prompt-all-in-one-neo/tests/thumbnail.py
       - name: Run full regression suite with optimized Python
         run: python -O -m unittest discover -s tests -v
 

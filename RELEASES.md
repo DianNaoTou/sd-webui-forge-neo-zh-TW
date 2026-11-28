@@ -4,7 +4,7 @@ DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo �
 
 目前正式分支版本：**2.32-tw.1**（[neo](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo)）；本輪僅更新測試分支。
 
-目前測試版為 **[2.33-dnt.1-test.1](docs/releases/2.33-dnt.1-test.1.md)**。同步至 `6d5aa3bc`，移除 ERNIE-Image 原生支援，保留 JSON 構圖與 CUDA／XPU／OpenVINO 隔離。
+目前測試版為 **[2.33-dnt.1-test.2](docs/releases/2.33-dnt.1-test.2.md)**。更新 Civitai Downloader、Prompt All-in-One Neo 與 ADetailer-Neo。
 
 ## 如何選擇
 
@@ -12,7 +12,7 @@ DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo �
 |---|---|---|
 | 最新正式版：2.32-tw.1 | 一般安裝與後續 Git 更新 | [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/latest) |
 | 歷史正式版：2.30-tw.1 | 回退或比對上一版本 | [歷史發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.30-tw.1) |
-| 測試版 2.33-dnt.1-test.1 | 上游同步與繁中整合 | [測試分支](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo-test) · [ZIP 發布紀錄](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases) |
+| 測試版 2.33-dnt.1-test.2 | 插件更新與繁中整合 | [測試分支](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo-test) · [ZIP 發布紀錄](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases) |
 
 正式版 Release 附件 `neo.zip` 包含精簡 Git 資訊，追蹤 `origin/neo`；測試版附件 `neo-test.zip` 追蹤 `origin/neo-test`。電腦須先安裝 Git，在專案資料夾執行 `git pull` 即可更新對應分支。打包會驗證精確提交、追蹤分支與 checksum，不包含模型、虛擬環境、個人設定或輸出。
 
@@ -20,7 +20,8 @@ DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo �
 
 ## 本次與歷史說明
 
-- [2.33-dnt.1-test.1 本次測試更新](docs/releases/2.33-dnt.1-test.1.md)
+- [2.33-dnt.1-test.2 本次測試更新](docs/releases/2.33-dnt.1-test.2.md)
+- [2.33-dnt.1-test.1 Forge Neo 2.33 上游同步](docs/releases/2.33-dnt.1-test.1.md)
 - [2.32-tw.1-test.4 歷史測試版](docs/releases/2.32-tw.1-test.4.md)
 - [2.31-tw.1：歷史更新與已知限制](docs/releases/2.31-tw.1.md)
 - [2.30-tw.1：歷史更新與已知限制](docs/releases/2.30-tw.1.md)
@@ -50,7 +51,7 @@ git pull --ff-only
 
 ## 版本呈現
 
-正式版介面顯示 `neo 2.32-tw.1`，測試分支顯示 `neo 2.33-dnt.1-test.1`。品牌名稱使用 **DNT**，版本字串使用小寫 `dnt`。歷史版本沿用原版號與標籤。
+正式版介面顯示 `neo 2.32-tw.1`，測試分支顯示 `neo 2.33-dnt.1-test.2`。品牌名稱使用 **DNT**，版本字串使用小寫 `dnt`。歷史版本沿用原版號與標籤。
 
 ## 發布紀錄規則
 

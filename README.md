@@ -12,9 +12,9 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.33-dnt.1-test.1**（`neo-test`）。DNT 繁中整合版同步至上游 Forge Neo 2.33，移除 ERNIE-Image 原生支援，保留獨立 JSON 構圖頁籤與 CUDA／XPU／OpenVINO 隔離。[更新說明](docs/releases/2.33-dnt.1-test.1.md)。
+目前測試分支版本為 **2.33-dnt.1-test.2**（`neo-test`）。更新 Civitai Downloader、Prompt All-in-One Neo 與 ADetailer-Neo，保留繁中整合。 [更新說明](docs/releases/2.33-dnt.1-test.2.md)。
 
-- [上一版測試 ZIP（含 Git）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1-test.4/neo-test.zip)
+- [上一版測試 ZIP（含 Git）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33-dnt.1-test.1/neo-test.zip)
 
 目前正式發布版本：**2.32-tw.1**（上游 2.32），新增 ANIMA RGBA、Moss-Image 編輯、XYZ 文字編碼器比較，整合 Intel WD14 OpenVINO GPU 辨識與繁中翻譯。
 
