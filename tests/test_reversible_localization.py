@@ -179,7 +179,7 @@ class BundledPluginLocalizationTests(unittest.TestCase):
                 if isinstance(value,str):self.assertNotRegex(value,r'[\u4e00-\u9fff]')
         result=list(ns['download_model'](('42','17'),('one','two'),'預覽圖 2',None))
         self.assertEqual(result,['output'])
-        self.assertEqual(ns['download_civitai_model_with_progress'].call_args.args[3],'two')
+        self.assertEqual(ns['download_civitai_model_with_progress'].call_args.args[2],'two')
 
     def test_civitai_progress_status_and_output_follow_current_language(self):
         locale=self.locale_module()
