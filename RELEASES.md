@@ -1,18 +1,18 @@
 # 版本與下載說明
 
-本整合版以繁體中文使用者為主要對象。版本號跟隨 Forge Neo 上游；本專案額外整合或修補以 `-tw.修訂號` 區分，例如 `2.29.2-tw.1`、`2.29.2-tw.2`。日常修改先進入 `neo-test`，確認後再發布至 `neo`。
+DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo 上游，自 2.33 起以 `-DNT` 標記正式整合版。測試版沿用帶修訂號和測試序號的格式。日常修改先進入 `neo-test`，確認後再發布至 `neo`。
 
-目前正式版：**[2.32-tw.1](docs/releases/2.32-tw.1.md)**；上一正式版為 **2.31-tw.1**。
+目前正式分支版本：**2.33-DNT**（[neo](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo)）。
+
+目前測試版為 **[2.33-dnt.1-test.2](docs/releases/2.33-dnt.1-test.2.md)**。更新 Civitai Downloader、Prompt All-in-One Neo 與 ADetailer-Neo。
 
 ## 如何選擇
 
 | 選項 | 適用情況 | 下載 |
 |---|---|---|
-| 最新正式版：2.32-tw.1 | 一般安裝與後續 Git 更新 | [neo.zip（含 Git）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1/neo.zip) |
-| 上一正式版：2.31-tw.1 | 回退或比對上一版本 | [歷史發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.31-tw.1) |
-| 測試分支：neo-test | 尚未正式發布的開發更新 | [查看測試分支](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo-test) |
-
-正式版 2.32-tw.1 包含官方 XPU 生圖與獨立 WD14 OpenVINO GPU 辨識，統一以 `webui-user-intel-arc.bat` 啟動。
+| 最新正式版：2.33-DNT | 一般安裝與後續 Git 更新 | [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/latest) |
+| 上一正式版：2.32-tw.1 | 回退或比對上一版本 | [上一版發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.32-tw.1) |
+| 測試版 2.33-dnt.1-test.2 | 插件更新與繁中整合 | [測試分支](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo-test) · [ZIP 發布紀錄](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases) |
 
 正式版 Release 附件 `neo.zip` 包含精簡 Git 資訊，追蹤 `origin/neo`；測試版附件 `neo-test.zip` 追蹤 `origin/neo-test`。電腦須先安裝 Git，在專案資料夾執行 `git pull` 即可更新對應分支。打包會驗證精確提交、追蹤分支與 checksum，不包含模型、虛擬環境、個人設定或輸出。
 
@@ -20,7 +20,11 @@
 
 ## 本次與歷史說明
 
-- [2.32-tw.1：本次更新與使用說明](docs/releases/2.32-tw.1.md)
+- [2.33-DNT 正式版](docs/releases/2.33-DNT.md)
+- [2.32-tw.1 上一正式版](docs/releases/2.32-tw.1.md)
+- [2.33-dnt.1-test.2 本次測試更新](docs/releases/2.33-dnt.1-test.2.md)
+- [2.33-dnt.1-test.1 Forge Neo 2.33 上游同步](docs/releases/2.33-dnt.1-test.1.md)
+- [2.32-tw.1-test.4 歷史測試版](docs/releases/2.32-tw.1-test.4.md)
 - [2.31-tw.1：歷史更新與已知限制](docs/releases/2.31-tw.1.md)
 - [2.30-tw.1：歷史更新與已知限制](docs/releases/2.30-tw.1.md)
 - [2.29.2-tw.1：歷史更新與已知限制](docs/releases/2.29.2-tw.1.md)
@@ -49,10 +53,10 @@ git pull --ff-only
 
 ## 版本呈現
 
-正式版啟動與介面資訊使用 `neo 2.32-tw.1`；測試分支目前使用 `neo 2.32-tw.1-test.1`。`-test` 表示測試分支，並非新的正式發布。正式發布前移除 `-test`，並依當次更新調整上游版本及 `tw` 修訂號。舊版程式保持不變，仍顯示 `neo 2.29.1`，其整合版發布名稱為 `2.29.1-tw.1`。
+正式版介面顯示 `neo 2.33-DNT`，測試分支顯示 `neo 2.33-dnt.1-test.2`。正式版後綴使用大寫 `DNT`。歷史版本沿用原版號與標籤。
 
 ## 發布紀錄規則
 
-每次正式發布記錄上游基準、整合版新增／修正與適用說明。正式版本使用固定 Tag／Release 保存；共同工作紀錄另記錄修改過程，不取代給使用者看的更新說明。
+每次正式發布記錄上游基準、整合版新增／修正、實測結果及已知限制。正式版本使用固定 Tag／Release 保存；共同工作紀錄另記錄修改過程，不取代給使用者看的更新說明。
 
 更新前正式分支提交 `7008f298b9c113a954bbdba92859ad82d50ab68b` 保存於 `archive/2.29.2-tw.1`，原固定 Tag／Release 不移動。發布 workflow 僅在正式 `neo` 分支更新時執行，回歸通過後依版本檔與本版文件建立固定 Tag／Release；相同版本的既有 Release 不覆寫。

@@ -165,11 +165,12 @@ class BundledPluginLocalizationTests(unittest.TestCase):
         import os
         from unittest.mock import Mock
         source='extensions/sd-webui-civitai-downloader/scripts/tab.py'
-        ns=load_nodes(source,['on_ui_tabs','download_model'],dict(gr=gr,os=os,VERSION='test',
+        ns=load_nodes(source,['on_ui_tabs','download_model','section_title'],dict(gr=gr,os=os,VERSION='test',
+                     AUTO_SAVE_FOLDER='Auto (based on model type)',
                      _shared=types.SimpleNamespace(opts=types.SimpleNamespace(civitai_enable_folder_selector=True)),
-                     get_model_folders=lambda:{'LORA':'models/Lora'},
+                     get_model_folder_roots=lambda:['models/Lora'],
                      ui_text=lambda text,*args:text.format(*args),
-                     download_civitai_model_with_progress=Mock(return_value=iter([('progress','output')])) ))
+                     download_civitai_model_with_progress=Mock(return_value=iter(['output'])) ))
         ui,title,_=ns['on_ui_tabs']()[0]
         self.assertEqual(title,'Model Downloader')
         for component in ui.config['components']:
@@ -177,26 +178,26 @@ class BundledPluginLocalizationTests(unittest.TestCase):
                 value=component['props'].get(key)
                 if isinstance(value,str):self.assertNotRegex(value,r'[\u4e00-\u9fff]')
         result=list(ns['download_model'](('42','17'),('one','two'),'預覽圖 2',None))
-        self.assertEqual(result,[('progress','output')])
-        self.assertEqual(ns['download_civitai_model_with_progress'].call_args.args[3],'two')
+        self.assertEqual(result,['output'])
+        self.assertEqual(ns['download_civitai_model_with_progress'].call_args.args[2],'two')
 
-    def test_civitai_progress_and_missing_state_use_real_gradio_updates(self):
+    def test_civitai_progress_status_and_output_follow_current_language(self):
         locale=self.locale_module()
         from unittest.mock import Mock
         source='extensions/sd-webui-civitai-downloader/scripts/tab.py'
         ns=load_nodes(source,['download_model','download_civitai_model_with_progress'],dict(
             gr=gr,ui_text=locale.translate,DOWNLOAD_CANCEL_FLAGS={},
+            reset_status=Mock(),set_status=Mock(),
             get_civitai_api_key=lambda:'',get_civitai_model_info=Mock(side_effect=RuntimeError('offline'))))
         missing=list(ns['download_model'](None,None,'Preview 1',None))
-        self.assertEqual(missing[0][0]['__type__'],'update')
-        self.assertEqual(missing[0][1]['value'],'尚未檢查模型，請先按「檢查模型」。')
+        self.assertEqual(missing,['尚未檢查模型，請先按「檢查模型」。'])
         rows=list(ns['download_civitai_model_with_progress']('42'))
-        self.assertEqual(rows[0][0]['value'],'準備開始…')
-        self.assertEqual(rows[-1][1]['value'],'錯誤：offline')
+        self.assertEqual(ns['reset_status'].call_args.kwargs['message'],'準備開始…')
+        self.assertEqual(rows[-1],'錯誤：offline')
         self.assertEqual(ns['DOWNLOAD_CANCEL_FLAGS'],{})
         self.opts.localization='None'
         rows=list(ns['download_civitai_model_with_progress']('42'))
-        self.assertEqual(rows[-1][1]['value'],'Error: offline')
+        self.assertEqual(rows[-1],'Error: offline')
 
     def test_bundled_ui_constructors_do_not_embed_chinese_labels(self):
         paths=['extensions/forge-neo-image2prompt/scripts/image2prompt.py',

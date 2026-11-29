@@ -12,14 +12,16 @@
 
 ## 版本與下載
 
-目前正式版：**2.32-tw.1**（上游 Forge Neo 2.32），發布於 2026-11-12。
+目前正式版：**2.33-DNT**（上游 Forge Neo 2.33）。從這版起，繁中整合版的版本後綴改用 `DNT`，前面的版本號繼續跟著上游。
 
-- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1/neo.zip)
-- [SHA-256 校驗檔](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1/neo.zip.sha256)
-- [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.32-tw.1) ｜ [本版更新說明](docs/releases/2.32-tw.1.md)
-- [上一正式版 2.31-tw.1](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.31-tw.1)
+- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33-DNT/neo.zip)
+- [SHA-256 校驗檔](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33-DNT/neo.zip.sha256)
+- [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33-DNT) ｜ [本版更新說明](docs/releases/2.33-DNT.md)
+- [上一正式版 2.32-tw.1](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.32-tw.1)
 
-本版更新 GPU 啟動檢查與 Qwen3-VL 裝置配置，加入 ANIMA RGBA、Moss-Image 編輯、XYZ 文字編碼器比較與模型清單改善，整合 Intel WD14 OpenVINO GPU 辨識及繁中翻譯。[Forge Neo 2.32 新功能與使用方式](docs/forge-neo-2.32.md)。
+上游 2.33 更新了 JSON 構圖編輯器、GGUF 量化支援和擴充管理頁。編輯模型預設以約 100 萬像素為參考圖大小上限，可到「設定 → Stable Diffusion」調整。編輯模型也能用 ImageStitch 拼接多張輸入圖。
+
+DNT 版保留獨立的繁中 JSON 構圖頁籤，更新 Civitai Downloader、Prompt All-in-One Neo 和 ADetailer-Neo。使用 ERNIE-Image 的朋友請留意，上游已移除原生支援，仍可從上一版下載連結取得舊版。
 
 正式版附件 `neo.zip` 包含 Git 資訊，解壓後執行 `git pull --ff-only` 即可更新正式分支 `neo`。GitHub 自動產生的 Source code ZIP／Code → Download ZIP 不含 Git 資訊。已有安裝請沿用 Git 更新方式，避免用 ZIP 覆蓋個人設定與模型。
 

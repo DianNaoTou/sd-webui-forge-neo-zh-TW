@@ -22,10 +22,12 @@ The name "Forge" is inspired by "Minecraft Forge". This project aims to become t
 
 <br>
 
-## Features [Sep.]
+## Features [Nov.]
 > Most base features of the original [Automatic1111 Webui](https://github.com/AUTOMATIC1111/stable-diffusion-webui) should still function
 
 #### New Features
+
+The DNT test branch tracks Forge Neo 2.33. Native ERNIE-Image support was removed upstream. See the [test release notes](docs/releases/2.33-dnt.1-test.1.md).
 
 - [X] Support [Moss-Image](https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT)
 - [X] Support **Moss-Image-Edit**
@@ -51,7 +53,6 @@ The name "Forge" is inspired by "Minecraft Forge". This project aims to become t
 > [!Tip]
 > Set `img2img_background_color` to `(255, 255, 255)` to support `img2img` for transparent image
 
-- [X] Support [Ernie-Image](https://huggingface.co/baidu/ERNIE-Image)
 - [X] Support [PiD 1.5](https://huggingface.co/nvidia/PiD)
     - `sdxl` / `qwen` / `flux1` / `flux2` (**not** `PixelDiT`)
     - use `PiD Integrated` to automatically upscale after generation
@@ -188,7 +189,6 @@ The name "Forge" is inspired by "Minecraft Forge". This project aims to become t
 - [X] Stealth Infotext
 - [X] `bitsandbytes` Support
 - [ ] `Nunchaku` Support
-- [ ] `GGUF` Support
 
 #### Optimizations
 

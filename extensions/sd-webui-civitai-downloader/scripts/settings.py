@@ -1,6 +1,7 @@
 import gradio as gr
 from modules import shared
 from modules.options import OptionDiv
+from scripts.backend.utils import get_default_folder_convention
 
 
 def on_ui_settings():
@@ -42,7 +43,14 @@ def on_ui_settings():
             gr.Checkbox,
             {"interactive": True},
             section=section,
-        ).info('Choose a folder for each download; otherwise use the model type automatically.'),
+        ).info("When enabled, you can pick a custom folder for each download. When disabled, models are auto-saved to the folder based on type, including a matching base-model sub-folder if one exists."),
+        "civitai_folder_convention": shared.OptionInfo(
+            get_default_folder_convention(),
+            "Folder saving convention",
+            gr.Radio,
+            {"choices": ["ComfyUI", "Forge"], "interactive": True},
+            section=section,
+        ).info("Must match the folder layout your WebUI uses. ComfyUI: diffusion_models, loras, vae, controlnet, upscale_models. Forge: Stable-diffusion, Lora, VAE, ControlNet, ESRGAN."),
         "civitai_folder_lycoris": shared.OptionInfo(
             "Lora",
             'LyCORIS Model Folder',

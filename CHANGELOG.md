@@ -2,6 +2,39 @@
 
 本專案的重要變更會記錄在此處。
 
+## 2.33-DNT 正式版
+
+- 同步 Forge Neo 2.33，更新 JSON 構圖編輯器、GGUF 量化支援與擴充管理頁。此版跟隨上游移除 ERNIE-Image 原生支援。
+- 整合 Civitai Downloader 1.4.0、Prompt All-in-One Neo v0.4.0、ADetailer-Neo af228eba 與相關繁中介面。[完整更新說明](docs/releases/2.33-DNT.md)。
+
+## 2.33-dnt.1-test.2（2026-11-28）
+
+- 整合 Civitai Downloader 1.4.0、Prompt All-in-One Neo v0.4.0 與 ADetailer-Neo af228eba，保留繁中與現有相容處理。[驗證與回退說明](docs/releases/2.33-dnt.1-test.2.md)。
+
+## 2.33-dnt.1-test.1（2026-11-28）
+
+- 同步 Forge Neo 2.33 至 6d5aa3bc，跟隨上游移除 ERNIE-Image 原生支援與模型清單項目。
+- 採用 DNT 版本命名，保留繁中、JSON Builder 與 CUDA／XPU／OpenVINO 隔離。[測試結果與回退說明](docs/releases/2.33-dnt.1-test.1.md)。
+
+## 2.32-tw.1-test.4（2026-11-21）
+
+- 同步上游 `e67193d9..db117cb2` 的 10 個提交：GGUF NVFP4 解碼／Tensor Core 路徑、量化權重載入與 pin_memory 修正、模型清單容錯、進度條日誌及 CodeFormer 選用套件。
+- JSON 構圖編輯器保留獨立頁籤、匯入對話框與文生圖／圖生圖傳送；整合欄位連動、背景參考、彩色區域、展開清單及尺寸變更時的方框縮放，補齊繁中操作說明。
+- 保留構圖 palette／tags；解除連動時還原原提示詞，套用樣式時保留負面內容；沿用 CUDA／XPU、WD14 OpenVINO 隔離及相依版本約束。
+- 僅更新 `neo-test`，正式版維持 2.32-tw.1。[更新、驗證與回退說明](docs/releases/2.32-tw.1-test.4.md)。GPU 與完整瀏覽器實機驗收未測。
+
+## 2.32-tw.1-test.3（2026-11-15）
+
+- 延續 Test 2 的上游整合與單一繁中語言檔；最後檢查再修正擴充索引安裝失敗時的輸出數量與提示欄位順序。
+- 真實 Gradio 測試驗證成功回傳、可見提示欄位與失敗佔位輸出契約。一般／最佳化模式各 226 項（222 通過、4 略過）、前端 20 項與編譯檢查通過；GPU 實測待確認。[本版說明](docs/releases/2.32-tw.1-test.3.md)。
+
+## 2.32-tw.1-test.2（2026-11-15）
+
+- 同步上游 8 筆提交至 `e67193d9`：GGUF／IQ 與 Qwen 編碼器映射、參考圖尺寸與編碼、MOSS FP16、DirectML 移除及擴充管理頁更新。
+- 修正參考圖失敗後快取、彩色／透明度辨識、擴充索引回傳數量、單核心更新檢查與預設篩選一致性；保留 CUDA／XPU、ONNX 與 Gradio 相容限制。
+- 新翻譯集中 `localizations/zh_Hant.json`，Ultimate Upscale 的 28 個詞條合回主語言檔；保留英文來源與 API 值。
+- CPU 一般／最佳化模式各 226 項：222 通過、4 略過；前端 20 項通過。Windows／GPU 與完整模型待驗證。[本版說明](docs/releases/2.32-tw.1-test.2.md)。
+
 ## 2.32-tw.1 正式版（2026-11-12）
 
 - 更新至 Forge Neo 2.32，新增 ANIMA RGBA、Moss-Image 編輯與 XYZ 文字編碼器比較，改善模型排序、精度與 LoRA 載入。
