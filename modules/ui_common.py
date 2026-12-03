@@ -10,6 +10,7 @@ import gradio as gr
 import modules.images
 import modules.infotext_utils as parameters_copypaste
 from modules import call_queue, shared, ui_tempdir, util
+from modules.localization import translate
 from modules.ui_components import ToolButton
 
 folder_symbol = "\U0001f4c2"  # 📂
@@ -196,8 +197,8 @@ def create_output_panel(tabname, outdir, toprow=None):
                 open_folder_button = ToolButton(folder_symbol, elem_id=f"{tabname}_open_folder", visible=not shared.cmd_opts.hide_ui_dir_config, tooltip="Open images output directory.")
 
                 if tabname != "extras":
-                    save = ToolButton("💾", elem_id=f"save_{tabname}", tooltip=f"Save the image to a dedicated directory ({shared.opts.outdir_save}).")
-                    save_zip = ToolButton("🗃️", elem_id=f"save_zip_{tabname}", tooltip=f"Save zip archive with images to a dedicated directory ({shared.opts.outdir_save})")
+                    save = ToolButton("💾", elem_id=f"save_{tabname}", tooltip=translate("Save the image to a dedicated directory ({directory}).", directory=shared.opts.outdir_save))
+                    save_zip = ToolButton("🗃️", elem_id=f"save_zip_{tabname}", tooltip=translate("Save zip archive with images to a dedicated directory ({directory})", directory=shared.opts.outdir_save))
 
                 buttons = {
                     "img2img": ToolButton("🖼️", elem_id=f"{tabname}_send_to_img2img", tooltip="Send image and generation parameters to img2img tab."),

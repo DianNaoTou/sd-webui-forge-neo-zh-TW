@@ -811,6 +811,31 @@ export default {
         getLang(key) {
             return common.getLang(key, this.languageCode, this.languages)
         },
+        async resolveInitialLanguage(savedLanguage) {
+            if (Object.hasOwn(this.languages, savedLanguage)) return savedLanguage
+
+            const webuiLanguage = typeof onOptionsAvailable === 'function'
+                ? await new Promise(resolve => onOptionsAvailable(() => resolve(opts.localization)))
+                : null
+            const aliases = {
+                none: 'en_us',
+                zh_hant: 'zh_tw',
+                zh_hans: 'zh_cn',
+            }
+            const normalize = code => code.toLowerCase().replaceAll('-', '_')
+            const findLanguage = code => {
+                if (!code) return undefined
+                const normalized = normalize(code)
+                const target = aliases[normalized] ?? normalized
+                return Object.keys(this.languages).find(language => normalize(language) === target)
+            }
+
+            const browserLanguage = navigator.language || navigator.userLanguage
+            return findLanguage(webuiLanguage)
+                ?? findLanguage(browserLanguage)
+                ?? findLanguage(browserLanguage?.split(/[-_]/)[0])
+                ?? this.languageCode
+        },
         init() {
             this.loadExtraNetworks()
             let dataListsKeys = [
@@ -856,33 +881,9 @@ export default {
                 dataListsKeys.push(item.hideGroupTagsKey)
             })
 
-            this.gradioAPI.getDatas(dataListsKeys).then(data => {
-                if (data.languageCode !== null) {
-                    let findLang = false
-                    for (let key in this.languages) {
-                        if (this.languages[key].code === data.languageCode) {
-                            findLang = true
-                            break
-                        }
-                    }
-                    if (findLang) {
-                        this.languageCode = data.languageCode
-                        this.$forceUpdate()
-                        this.gradioAPI.setData('languageCode', this.languageCode)
-                    }
-                } else {
-                    let browserLang = navigator.language || navigator.userLanguage || ''
-                    if (browserLang) {
-                        for (let key in this.languages) {
-                            if (common.isSameLang(this.languages[key].code, browserLang)) {
-                                this.languageCode = this.languages[key].code
-                                this.$forceUpdate()
-                                this.gradioAPI.setData('languageCode', this.languageCode)
-                                break
-                            }
-                        }
-                    }
-                }
+            this.gradioAPI.getDatas(dataListsKeys).then(async data => {
+                this.languageCode = await this.resolveInitialLanguage(data.languageCode)
+                this.gradioAPI.setData('languageCode', this.languageCode)
                 this.canOneTranslate = common.canOneTranslate(this.languageCode)
                 if (data.autoTranslateToEnglish !== null) {
                     this.autoTranslateToEnglish = data.autoTranslateToEnglish

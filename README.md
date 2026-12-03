@@ -12,7 +12,7 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.33-dnt.1-test.2**（`neo-test`）。更新 Civitai Downloader、Prompt All-in-One Neo 與 ADetailer-Neo，保留繁中整合。 [更新說明](docs/releases/2.33-dnt.1-test.2.md)。
+目前測試分支版本為 **2.33-dnt.1-test.3**（`neo-test`）。補齊繁中提示與彈窗，簡化採樣器名稱，修正 Prompt All-in-One Neo 的首次語言選擇。 [更新說明](docs/releases/2.33-dnt.1-test.3.md)。
 
 - [上一版測試 ZIP（含 Git）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33-dnt.1-test.1/neo-test.zip)
 

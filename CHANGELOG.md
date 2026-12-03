@@ -2,6 +2,11 @@
 
 本專案的重要變更會記錄在此處。
 
+## 2.33-dnt.1-test.3（2026-12-03）
+
+- 補齊繁中懸停提示及提示詞彈窗，移除採樣器名稱後的舊評語與建議步數。
+- Prompt All-in-One Neo 首次啟動沿用 WebUI 語言，保留已儲存的偏好。[測試版說明](docs/releases/2.33-dnt.1-test.3.md)。
+
 ## 2.33-dnt.1-test.2（2026-11-28）
 
 - 整合 Civitai Downloader 1.4.0、Prompt All-in-One Neo v0.4.0 與 ADetailer-Neo af228eba，保留繁中與現有相容處理。[驗證與回退說明](docs/releases/2.33-dnt.1-test.2.md)。
