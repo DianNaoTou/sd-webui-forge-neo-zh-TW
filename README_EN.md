@@ -27,7 +27,7 @@ The name "Forge" is inspired by "Minecraft Forge". This project aims to become t
 
 #### New Features
 
-The DNT test branch tracks Forge Neo 2.33. Native ERNIE-Image support was removed upstream. See the [test release notes](docs/releases/2.33-dnt.1-test.1.md).
+The DNT test branch tracks Forge Neo 2.33.1. See the [changelog](CHANGELOG.md) for this update.
 
 - [X] Support [Moss-Image](https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT)
 - [X] Support **Moss-Image-Edit**

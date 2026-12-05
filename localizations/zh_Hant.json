@@ -8967,6 +8967,7 @@
   "(feature for v-pred checkpoints)": "（供 v-pred 模型使用的功能）",
   "Display the MaHiRo Toggle": "顯示 MaHiRo 開關",
   "Disable the \"Read generation parameters\" button (↙️) when negative prompt is not empty": "反向提示詞非空白時停用「讀取生成參數」按鈕（↙️）",
+  "Block \"Read generation parameters\" (↙️) when the negative prompt is not empty": "反向提示詞有內容時，阻止「讀取生成參數」（↙️）",
   "Revert [Ctrl + Enter] to only interrupt the generation": "將 Ctrl＋Enter 恢復為只中斷生成",
   "(the current \"intended\" behavior is to interrupt the current generation then immediately start a new one)": "（目前預定行為是中斷當前生成後立即開始新的生成）",
   "Place the Quicksettings under an Accordion": "將快速設定放入摺疊區",
