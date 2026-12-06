@@ -237,7 +237,7 @@ jobs:
           tree = ast.parse(pathlib.Path('modules_forge/forge_version.py').read_text())
           values = {n.targets[0].id: ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)}
           version = values['release']
-          assert re.fullmatch(r'\d+\.\d+(?:\.\d+)?-(?:DNT|tw\.\d+)', version), 'A formal version is required'
+          assert re.fullmatch(r'\d+\.\d+(?:\.\d+)?-(?:DNT(?:\.\d+)?|tw\.\d+)', version), 'A formal version is required'
           assert pathlib.Path(f'docs/releases/{version}.md').is_file(), 'Formal release notes missing'
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write(f'version={version}\n')

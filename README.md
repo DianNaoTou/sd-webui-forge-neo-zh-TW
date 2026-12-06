@@ -12,14 +12,14 @@
 
 ## 版本與下載
 
-目前正式版：**2.33.1-DNT**（上游 Forge Neo 2.33.1）。
+目前正式版：**2.33.1-DNT.1**（上游 Forge Neo 2.33.1）。
 
-- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-DNT/neo.zip)
-- [SHA-256 校驗檔](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-DNT/neo.zip.sha256)
-- [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT) ｜ [本版更新說明](docs/releases/2.33.1-DNT.md)
-- [上一正式版 2.33-DNT](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33-DNT)
+- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-DNT.1/neo.zip)
+- [SHA-256 校驗檔](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-DNT.1/neo.zip.sha256)
+- [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT.1) ｜ [本版更新說明](docs/releases/2.33.1-DNT.1.md)
+- [上一正式版 2.33.1-DNT](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT)
 
-本版改善模型與附加模組的排序、模型載入、記憶體管理及量化處理，更新提示詞欄位與生成參數讀取，補齊繁中懸停說明。獨立的繁中 JSON 構圖頁籤仍可將構圖送到文生圖與圖生圖。
+本版修正首次安裝進度。擴充套件名稱、pip 進度與錯誤會即時顯示。
 
 正式版附件 `neo.zip` 包含 Git 資訊，解壓後執行 `git pull --ff-only` 即可更新正式分支 `neo`。GitHub 自動產生的 Source code ZIP／Code → Download ZIP 不含 Git 資訊。已有安裝請沿用 Git 更新方式，避免用 ZIP 覆蓋個人設定與模型。
 
