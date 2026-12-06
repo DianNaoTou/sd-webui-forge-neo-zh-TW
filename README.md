@@ -12,9 +12,9 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.33.1-dnt.1-test.1**（`neo-test`）。同步 Forge Neo 2.33.1，更新模型載入與排序、提示詞處理和量化支援。 [更新紀錄](CHANGELOG.md)。
+目前測試分支版本為 **2.33.1-dnt.1-test.2**（`neo-test`）。首次安裝會即時顯示擴充套件進度與錯誤。[更新說明](docs/releases/2.33.1-dnt.1-test.2.md)。
 
-- [上一版測試 ZIP（含 Git）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33-dnt.1-test.1/neo-test.zip)
+- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-dnt.1-test.2/neo-test.zip)
 
 目前正式發布版本：**2.32-tw.1**（上游 2.32），新增 ANIMA RGBA、Moss-Image 編輯、XYZ 文字編碼器比較，整合 Intel WD14 OpenVINO GPU 辨識與繁中翻譯。
 

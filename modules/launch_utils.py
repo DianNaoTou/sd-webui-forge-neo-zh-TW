@@ -57,7 +57,7 @@ def git_tag():
 
 def run(command, desc=None, errdesc=None, custom_env=None, live: bool = default_command_live) -> str:
     if desc is not None:
-        print(desc)
+        print(desc, flush=True)
 
     run_kwargs = {
         "args": command,
@@ -168,10 +168,19 @@ def run_extension_installer(extension_dir):
     try:
         env = os.environ.copy()
         env["PYTHONPATH"] = f"{script_path}{os.pathsep}{env.get('PYTHONPATH', '')}"
+        env["PYTHONUNBUFFERED"] = "1"
+        env["WEBUI_LAUNCH_LIVE_OUTPUT"] = "1"
 
-        stdout = run(f'"{python}" "{path_installer}"', errdesc=f"Error running install.py for extension {extension_dir}", custom_env=env).strip()
-        if stdout:
-            print(stdout)
+        # Both the installer and its nested pip commands need to inherit the
+        # console so the next extension's progress is visible immediately.
+        extension_name = os.path.basename(extension_dir)
+        run(
+            f'"{python}" "{path_installer}"',
+            desc=f"Running installer for extension {extension_name}",
+            errdesc=f"Error running install.py for extension {extension_dir}",
+            custom_env=env,
+            live=True,
+        )
     except Exception as e:
         errors.report(str(e))
 
