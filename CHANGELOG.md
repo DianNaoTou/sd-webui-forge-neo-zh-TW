@@ -2,10 +2,26 @@
 
 本專案的重要變更會記錄在此處。
 
+## 2.33.1-DNT 正式版（2026-12-06）
+
+- 同步 Forge Neo 2.33.1，改善模型排序、載入與記憶體管理，更新混合精度、量化與 comfy-kitchen 0.2.42。
+- 更新提示詞與生成參數讀取，補齊介面繁中說明。保留獨立 JSON 構圖頁籤與既有 NVIDIA、Intel Arc 啟動方式。[完整更新說明](docs/releases/2.33.1-DNT.md)。
+
 ## 2.33-DNT 正式版
 
 - 同步 Forge Neo 2.33，更新 JSON 構圖編輯器、GGUF 量化支援與擴充管理頁。此版跟隨上游移除 ERNIE-Image 原生支援。
 - 整合 Civitai Downloader 1.4.0、Prompt All-in-One Neo v0.4.0、ADetailer-Neo af228eba 與相關繁中介面。[完整更新說明](docs/releases/2.33-DNT.md)。
+
+## 2.33.1-dnt.1-test.1（2026-12-05）
+
+- 同步 Forge Neo 2.33.1 至 `69db0b8f`，包含模型與附加模組的自然排序、載入與記憶體修正，以及混合精度和量化更新。
+- 更新提示詞輸入與讀取生成參數的處理，補齊反向提示詞保護設定的繁中說明。保留獨立的 JSON 構圖編輯器、提示詞欄位連動及文生圖與圖生圖的傳送方式。
+- 更新 `comfy-kitchen` 至 0.2.42，沿用既有 NVIDIA 與 Intel XPU 啟動設定。
+
+## 2.33-dnt.1-test.3（2026-12-03）
+
+- 補齊繁中懸停提示及提示詞彈窗，移除採樣器名稱後的舊評語與建議步數。
+- Prompt All-in-One Neo 首次啟動沿用 WebUI 語言，保留已儲存的偏好。[測試版說明](docs/releases/2.33-dnt.1-test.3.md)。
 
 ## 2.33-dnt.1-test.2（2026-11-28）
 

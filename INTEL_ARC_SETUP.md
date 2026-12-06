@@ -1,6 +1,6 @@
 # Intel Arc 安裝與啟動
 
-正式版 **2.32-tw.1** 的 Intel Arc 統一使用官方 PyTorch XPU 與 WD14 GPU 啟動流程：
+正式版 **2.33.1-DNT** 的 Intel Arc 統一使用官方 PyTorch XPU 與 WD14 GPU 啟動流程：
 
 ```bat
 webui-user-intel-arc.bat
@@ -44,7 +44,7 @@ webui-user-intel-arc.bat
 更新後請驗證基本生圖、原本 HR 參數連續兩次、VAE 是否仍 OOM，以及生成後系統反應。A380 與其他 Arc 尚未在本輪驗證。
 原生／Math／分塊三模式對照見 [test.6 操作說明](docs/validation/xpu-sdpa-test6.md)。
 
-**2.32-tw.1 正式版同時包含官方 XPU 生圖與獨立 WD14 OpenVINO GPU 辨識流程；WD14 套件與生圖環境分開安裝。**
+**2.33.1-DNT 正式版同時包含官方 XPU 生圖與獨立 WD14 OpenVINO GPU 辨識流程；WD14 套件與生圖環境分開安裝。**
 Kitchen 社群 fork 支援已移除；主程式必要的官方 comfy-kitchen 依賴保留。
 詳見 [維護決策](docs/decisions/2026-10-19-intel-official-baseline.md)。
 

@@ -1,6 +1,6 @@
 # 全新安裝修正與驗收
 
-本文件記錄安裝修正與驗證方式。目前正式版為 2.32-tw.1，使用 `neo` 分支；開發更新另於 `neo-test` 驗證。下列歷史修正記錄中的版本以各節日期為準，目前啟動方式見 [README](README.md) 與 [Intel Arc 安裝說明](INTEL_ARC_SETUP.md)。
+本文件記錄安裝修正與驗證方式。目前正式版為 2.33.1-DNT，使用 `neo` 分支；開發更新另於 `neo-test` 驗證。下列歷史修正記錄中的版本以各節日期為準，目前啟動方式見 [README](README.md) 與 [Intel Arc 安裝說明](INTEL_ARC_SETUP.md)。
 
 ## 修正原因與檔案
 
