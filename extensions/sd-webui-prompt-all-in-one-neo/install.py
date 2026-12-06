@@ -13,10 +13,11 @@ packages = {
     # 以下是翻译所需的包，如果不需要翻译服务，可以删除掉它们。
     "openai": "openai",
     "boto3": "boto3",
-    "aliyunsdkcore": "aliyun-python-sdk-core",
-    "aliyunsdkalimt": "aliyun-python-sdk-alimt",
 }
 
+# Alibaba translation is opt-in. The provider imports its SDKs only when used;
+# keep both packages available from the extension's package installer, without
+# making WebUI startup wait for their download or build.
 if __name__ == "__main__":
     for package_name in packages:
         package = packages[package_name]
