@@ -38,7 +38,7 @@ class InstallationAndAPITests(unittest.TestCase):
 
     def test_refresh_callbacks_chain_once_and_reset_on_ui_reload(self):
         ns = {'Callable': object, 'gr': types.SimpleNamespace(components=types.SimpleNamespace(Component=object)),
-              '_refresh_callbacks': [], '_CALLBACK_SET': False}
+              '_refresh_callbacks': [], '_CALLBACK_SET': False, 'reset_registration': Mock()}
         load_nodes('modules_forge/main_entry.py', ['capture_callbacks', 'on_refresh_checkpoint', '_refreshed_callback'], ns)
         events = []
         class Event:
@@ -54,6 +54,7 @@ class InstallationAndAPITests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             ns['on_refresh_checkpoint'](Mock())
         ns['capture_callbacks']()
+        ns['reset_registration'].assert_called_once_with()
         self.assertEqual(ns['_refresh_callbacks'], [])
         ns['on_refresh_checkpoint'](first)
 

@@ -256,9 +256,8 @@ def run_extensions_installers(settings_file):
 
 
 def prepare_environment():
-    torch_index_url = os.environ.get("TORCH_INDEX_URL", "https://download.pytorch.org/whl/cu130")
-    torch_command = os.environ.get("TORCH_COMMAND", f"pip install torch==2.14.0+cu130 torchvision==0.29.0+cu130 --extra-index-url {torch_index_url}")
-    xformers_package = os.environ.get("XFORMERS_PACKAGE", f"xformers==0.0.35 --extra-index-url {torch_index_url}")
+    torch_index_url = os.environ.get("TORCH_INDEX_URL", "https://download.pytorch.org/whl/cu134")
+    torch_command = os.environ.get("TORCH_COMMAND", f"pip install torch==2.15.0+cu134 torchvision==0.29.2+cu134 --extra-index-url {torch_index_url}")
     pynvml_package = os.environ.get("PYNVML_PACKAGE", "nvidia-ml-py==13.615.71")
 
     packaging_package = os.environ.get("PACKAGING_PACKAGE", "packaging==26.3")
@@ -330,13 +329,13 @@ torch.ones([1], device=device).mul_(2.0).cpu()
     if os.name == "nt":
         sage_package = os.environ.get("SAGE_PACKAGE", f"https://github.com/woct0rdho/SageAttention/releases/download/v{ver_SAGE}-windows.post6/sageattention-{ver_SAGE}+{ver_CUDA}torch2.10.0andhigher.post6-cp310-abi3-win_amd64.whl")
         flash_package = os.environ.get("FLASH_PACKAGE", f"https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.10.2/flash_attn-{ver_FLASH}+{ver_CUDA}torch{v_TORCH}-{ver_PY}-{ver_PY}-win_amd64.whl")
-        triton_package = os.environ.get("TRITION_PACKAGE", f"triton-windows<{ver_TRITON}")
+        triton_package = os.environ.get("TRITION_PACKAGE", f'"triton-windows<{ver_TRITON}"')
         nunchaku_platform = "win_amd64"
 
     else:
         sage_package = os.environ.get("SAGE_PACKAGE", f"sageattention=={ver_SAGE}")
         flash_package = os.environ.get("FLASH_PACKAGE", f"https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.10.0/flash_attn-{ver_FLASH}+{ver_CUDA}torch{v_TORCH}-{ver_PY}-{ver_PY}-linux_x86_64.whl")
-        triton_package = os.environ.get("TRITION_PACKAGE", f"triton<{ver_TRITON}")
+        triton_package = os.environ.get("TRITION_PACKAGE", f'"triton<{ver_TRITON}"')
         nunchaku_platform = "linux_x86_64"
 
     nunchaku_package = os.environ.get("NUNCHAKU_PACKAGE") or dependency_utils.nunchaku_wheel(v_TORCH, v_CUDA, ver_PY, nunchaku_platform)
@@ -345,7 +344,16 @@ torch.ones([1], device=device).mul_(2.0).cpu()
     if not cuda_build and any((args.xformers, args.sage, args.flash, args.nunchaku, args.onnxruntime_gpu)):
         raise RuntimeError("CUDA-only options cannot be used with this PyTorch build")
 
-    if args.xformers and (not is_installed("xformers") or args.reinstall_xformers):
+    attention_package = "mslk" if ver_CUDA == "cu134" else "xformers"
+    if attention_package == "mslk":
+        attention_requirement = "mslk==1.4.0+cu134"
+        attention_index = torch_index_url
+    else:
+        attention_requirement = "xformers==0.0.35"
+        attention_index = f"https://download.pytorch.org/whl/{ver_CUDA}"
+
+    xformers_package = os.environ.get("XFORMERS_PACKAGE", f"{attention_requirement} --extra-index-url {attention_index}")
+    if args.xformers and (not is_installed(attention_package) or args.reinstall_xformers):
         run_pip(f"install -U -I --no-deps {xformers_package}", "xformers")
         startup_timer.record("install xformers")
 
@@ -496,15 +504,17 @@ def configure_comfy_reference(comfy_home: Path):
         sys.argv.extend([ref.arg_name, str(target_path.absolute())])
 
 
-def _configure_yaml(base: str, config: str | list, arg: str):
+def _configure_yaml(base: str, config: str | list[str], arg: str):
     if config is None:
         return
-    if isinstance(config, str):
-        config = [config]
+    elif isinstance(config, str):
+        config = config.splitlines()
 
     assert isinstance(config, list)
 
     for folder in config:
+        if not folder.strip():
+            continue
         path = os.path.abspath(os.path.normpath(os.path.join(base, folder)))
         if os.path.isdir(path):
             sys.argv.extend([arg, str(path)])
@@ -518,8 +528,8 @@ def configure_comfy_yaml(comfy_yaml: Path):
     with open(comfy_yaml, "r", encoding="utf-8") as file:
         configs: dict[str, dict[str, os.PathLike]] = yaml.safe_load(file)
 
-    for config in configs.values():
-        base = config.get("base_path", "")
+    for config in (configs or {}).values():
+        base = config.get("base_path") or ""
         _configure_yaml(base, config.get("checkpoints", None), "--ckpt-dirs")
         _configure_yaml(base, config.get("diffusion_models", None), "--ckpt-dirs")
         _configure_yaml(base, config.get("unet", None), "--ckpt-dirs")

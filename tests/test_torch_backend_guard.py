@@ -81,8 +81,8 @@ class BackendDetectionTests(unittest.TestCase):
 
     def test_repair_commands_target_gpu_indexes(self):
         nvidia = bat_torch_command(NVIDIA_BAT)
-        self.assertIn('torch==2.14.0+cu130', nvidia)
-        self.assertIn('--index-url https://download.pytorch.org/whl/cu130', nvidia)
+        self.assertIn('torch==2.15.0+cu134', nvidia)
+        self.assertIn('--index-url https://download.pytorch.org/whl/cu134', nvidia)
         self.assertIn('torchvision==', nvidia)
         arc = profiles.environment(ROOT, 'official', {})['TORCH_COMMAND']
         self.assertIn('+xpu', arc)
@@ -94,7 +94,7 @@ class BackendDetectionTests(unittest.TestCase):
         self.assertIn('repair_torch_backend or not is_installed("torch")', src)
         self.assertIn('still {torch_backend()} after installation', src)
         default = re.search(r'TORCH_COMMAND", f"(pip install torch==[^"]+)"', src).group(1)
-        self.assertIn('+cu130', default)
+        self.assertIn('+cu134', default)
 
 
 class TorchPinConstraintTests(unittest.TestCase):

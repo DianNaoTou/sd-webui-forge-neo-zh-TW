@@ -194,12 +194,18 @@ if args.disable_xformers:
     XFORMERS_IS_AVAILABLE = False
 else:
     try:
-        import xformers
-        import xformers.ops  # noqa: F401
-
-        XFORMERS_IS_AVAILABLE = xformers._has_cpp_library
+        import mslk  # noqa: F401
+        import mslk.attention.fmha  # noqa: F401
     except Exception:
-        XFORMERS_IS_AVAILABLE = False
+        try:
+            import xformers  # noqa: F401
+            import xformers.ops  # noqa: F401
+        except Exception:
+            XFORMERS_IS_AVAILABLE = False
+        else:
+            XFORMERS_IS_AVAILABLE = True
+    else:
+        XFORMERS_IS_AVAILABLE = True
 
 XFORMERS_ENABLED_VAE = XFORMERS_IS_AVAILABLE or args.force_xformers_vae
 
@@ -327,7 +333,7 @@ if ENABLE_PYTORCH_ATTENTION:
 PRIORITIZE_FP16 = False
 
 try:
-    if args.fast_fp16 and (is_nvidia() or is_amd()):
+    if (args.fast_fp16 or args.fast_fp16_excl_bf16) and (is_nvidia() or is_amd()):
         torch.backends.cuda.matmul.allow_fp16_accumulation = True
         logger.info("allow_fp16_accumulation: {}".format(torch.backends.cuda.matmul.allow_fp16_accumulation))
         PRIORITIZE_FP16 = True
@@ -809,8 +815,10 @@ def unet_dtype(device: torch.device = None, model_params: int = 0, supported_dty
         if model_params * 2 > free_model_memory:
             return weight_dtype
 
-    if weight_dtype is torch.float16 or (PRIORITIZE_FP16 and weight_dtype is not torch.bfloat16):
-        if torch.float16 in supported_dtypes and should_use_fp16(device=device, model_params=model_params):
+    if torch.float16 in supported_dtypes and should_use_fp16(device=device, model_params=model_params):
+        if weight_dtype is torch.float16:
+            return torch.float16
+        elif PRIORITIZE_FP16 and not (args.fast_fp16_excl_bf16 and weight_dtype is torch.bfloat16):
             return torch.float16
 
     for dt in supported_dtypes:

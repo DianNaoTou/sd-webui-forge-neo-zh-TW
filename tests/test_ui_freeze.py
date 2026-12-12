@@ -4,10 +4,17 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / 'tests/fixtures/ui_2_30_tw_1.json'
+
+
+def dump_control(node):
+    if sys.version_info >= (3, 13):
+        return ast.dump(node, include_attributes=False, show_empty=True)
+    return ast.dump(node, include_attributes=False)
 
 
 def controls(source):
@@ -26,9 +33,9 @@ def controls(source):
                 elem = ast.unparse(elem_node)
                 protected.add(elem)
             if elem in protected:
-                result[elem] = {'call':ast.dump(node,include_attributes=False),'parents':parents}
+                result[elem] = {'call':dump_control(node),'parents':parents}
         if isinstance(node,ast.With):
-            context = [ast.dump(i.context_expr,include_attributes=False) for i in node.items]
+            context = [dump_control(i.context_expr) for i in node.items]
             for child in node.body:
                 visit(child,parents+context)
         else:

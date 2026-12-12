@@ -74,7 +74,7 @@ if errorlevel 1 (
     )
 )
 
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:FORGE_UV_ZIP -DestinationPath $env:FORGE_UV_ROOT -Force"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory($env:FORGE_UV_ZIP, $env:FORGE_UV_ROOT)"
 if errorlevel 1 exit /b 1
 
 del /q "%FORGE_UV_ZIP%" >nul 2>nul
@@ -104,7 +104,7 @@ for /L %%R in (1,1,3) do (
 exit /b 1
 
 :verify_uv_zip
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $actual=(Get-FileHash -Algorithm SHA256 -LiteralPath $env:FORGE_UV_ZIP).Hash.ToLowerInvariant(); if ($actual -ne $env:FORGE_UV_SHA256) { throw 'uv download checksum mismatch' }"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $stream=[IO.File]::OpenRead($env:FORGE_UV_ZIP); $sha=[Security.Cryptography.SHA256]::Create(); try { $actual=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','').ToLowerInvariant() } finally { $stream.Dispose(); $sha.Dispose() }; if ($actual -ne $env:FORGE_UV_SHA256) { throw 'uv download checksum mismatch' }"
 if errorlevel 1 exit /b 1
 exit /b 0
 
