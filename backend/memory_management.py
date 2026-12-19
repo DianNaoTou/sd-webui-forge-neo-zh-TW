@@ -190,12 +190,15 @@ def is_oom(e: Exception) -> bool:
     return False
 
 
+ATTENTION_PACKAGE = "xformers"
 if args.disable_xformers:
     XFORMERS_IS_AVAILABLE = False
 else:
     try:
         import mslk  # noqa: F401
         import mslk.attention.fmha  # noqa: F401
+
+        ATTENTION_PACKAGE = "mslk"
     except Exception:
         try:
             import xformers  # noqa: F401

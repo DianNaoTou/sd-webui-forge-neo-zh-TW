@@ -12,9 +12,9 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.34-dnt.1-test.1**（`neo-test`），同步上游新版預設與即時預覽。[更新說明](docs/releases/2.34-dnt.1-test.1.md)。
+目前測試分支版本為 **2.34-dnt.1-test.2**（`neo-test`），新增選用的 Anima 加速與相容性修正。[更新說明](docs/releases/2.34-dnt.1-test.2.md)。
 
-- [下載上一版測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-dnt.1-test.2/neo-test.zip)
+- [下載上一版測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.1/neo-test.zip)
 
 目前正式發布版本：**2.32-tw.1**（上游 2.32），新增 ANIMA RGBA、Moss-Image 編輯、XYZ 文字編碼器比較，整合 Intel WD14 OpenVINO GPU 辨識與繁中翻譯。
 
