@@ -45,6 +45,7 @@ function makePrompt(options = {}) {
             'TagMixin', 'GroupTagsMixin', 'IconSvg', 'HighlightPrompt', 'ColorPicker',
         ].map(name => [name, {}])),
         updateInput: textarea => inputs.push(textarea.value),
+        document: {activeElement: null},
     })
     const prompt = {
         ...Object.fromEntries(Object.entries(component.props).map(([name, prop]) => [name, prop.default])),
@@ -302,4 +303,132 @@ test('empty-line preservation is opt-in during external prompt synchronization',
         assert.equal(prompt.tags.filter(tag => tag.type === 'wrap').length, keep ? 2 : 1)
         assert.equal(prompt.textarea.value, 'left character,\n\nright character,')
     }
+})
+
+test('numbers typed in the prompt are never rewritten', () => {
+    // The WebUI reads [a:b:5] as step 5 and [a:b:5.0] as 500% of the steps.
+    for (const text of [
+        '[cat:dog:5]', '[cat:dog:1.0]', '[cat:dog:0.5]', '[cat:dog:0.50]', '[cat:5]', '[cat::5]',
+        '(cat:1)', '(cat:1.0)', '(cat:1.7)', '(cat:2.5)', '<lora:model_name:1>', '<lora:model_name:0.80>',
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.onTextareaInput({isTrusted: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        assert.equal(prompt.textarea.value, text)
+        prompt.updateTags()
+        assert.equal(prompt.textarea.value, text)
+    }
+})
+
+test('changing the weight in the panel still writes the new number', () => {
+    for (const [text, weight, expected] of [
+        ['(cat:1.2)', 1.7, '(cat:1.7)'],
+        ['(cat:1.2)', 2, '(cat:2)'],
+        ['(cat:1.0)', 1.1, '(cat:1.1)'],
+        ['cat', 1.3, '(cat:1.3)'],
+        ['cat', 2, '(cat:2)'],
+        ['<lora:model_name:1>', 0.8, '<lora:model_name:0.8>'],
+        ['[cat:dog:5]', 6, '[cat:dog:6]'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, weight)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})
+
+test('a LoRA weight is read and written when more parameters follow it', () => {
+    for (const [text, read, expected] of [
+        ['<lora:name:0.8>', 0.8, '<lora:name:0.5>'],
+        ['<lora:name:0.8:lbw=FACE>', 0.8, '<lora:name:0.5:lbw=FACE>'],
+        ['<lora:name:0.8:lbw=1,0,0,1>', 0.8, '<lora:name:0.5:lbw=1,0,0,1>'],
+        ['<lora:name:0.8:1,0,0,1>', 0.8, '<lora:name:0.5:1,0,0,1>'],
+        ['<lora:name:0.8:te=0.4:unet=0.6>', 0.8, '<lora:name:0.5:te=0.4:unet=0.6>'],
+        ['<lora:name:0.8:0.6>', 0.6, '<lora:name:0.8:0.5>'],
+        ['<lyco:name:-0.8:lbw=FACE>', -0.8, '<lyco:name:0.5:lbw=FACE>'],
+        ['<lora:name>', 1, '<lora:name:0.5>'],
+        ['<lora:123>', 1, '<lora:123:0.5>'],
+        ['<lora:name:lbw=FACE>', 1, '<lora:name:0.5:lbw=FACE>'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.onTextareaInput({isTrusted: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        assert.equal(prompt.textarea.value, text)
+        assert.equal(prompt.tags[0].weightNum, read, text)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, 0.5)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})
+
+test('weights 1 and 0 keep the parameters that follow a LoRA weight', () => {
+    for (const [text, weight, expected] of [
+        ['<lora:name:0.8>', 1, '<lora:name>'],
+        ['<lora:name:0.8:lbw=FACE>', 1, '<lora:name:1:lbw=FACE>'],
+        ['<lora:name:0.8:lbw=FACE>', 0, '<lora:name:0:lbw=FACE>'],
+        ['<lora:name:0.8:0.6>', 1, '<lora:name:0.8:1>'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true, autoKeepWeightOne: false, autoKeepWeightZero: false})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, weight)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})
+
+test('text after a colon is not a weight', () => {
+    for (const [text, expected] of [
+        ['subject: 1girl', '(subject: 1girl:0.5)'],
+        ['at left: 2girls', '(at left: 2girls:0.5)'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true})
+        prompt.onTextareaInput({isTrusted: true})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        assert.equal(prompt.textarea.value, text)
+        assert.equal(prompt.tags[0].weightNum, 1)
+        prompt.onTagWeightNumChange(prompt.tags[0].id, 0.5)
+        assert.equal(prompt.textarea.value, expected)
+    }
+})
+
+test('weight 0 is always written on a LoRA, since no number means full strength', () => {
+    for (const [text, expected] of [
+        ['<lora:name:0.8>', '<lora:name:0>'],
+        ['<lora:name>', '<lora:name:0>'],
+        ['<lyco:name:0.8>', '<lyco:name:0>'],
+        ['<lora:name:lbw=FACE>', '<lora:name:0:lbw=FACE>'],
+        ['(cat:0.8)', '(cat)'],
+    ]) {
+        const {prompt} = makePrompt({autoRemoveLastComma: true, autoKeepWeightZero: false})
+        prompt.textarea.value = text
+        prompt._onTextareaChange(true)
+        const id = prompt.tags[0].id
+        prompt.onTagWeightNumChange(id, 0)
+        assert.equal(prompt.textarea.value, expected)
+        prompt._onTextareaChange(true)
+        if (text.startsWith('<')) {
+            assert.equal(prompt.tags[0].weightNum, 0)
+            prompt.onTagWeightNumChange(prompt.tags[0].id, 0.3)
+            assert.equal(prompt.textarea.value, expected.replace(':0', ':0.3'))
+        }
+    }
+})
+
+test('a prompt left while the autocomplete popup is open is synced once it closes', () => {
+    const popup = {style: {display: 'flex'}}
+    const textarea = {
+        value: 'blue eyes',
+        parentElement: {getElementsByClassName: name => name === 'autocompleteParent' ? [popup] : []},
+    }
+    const {prompt} = makePrompt({textarea, autoLoadWebuiPrompt: true})
+    prompt.onTextareaChange = event => prompt._onTextareaChange(event)
+    prompt.polledValue = ''
+    prompt._pollTextarea()
+    assert.equal(prompt.tags.length, 0)
+    popup.style.display = 'none'
+    prompt._pollTextarea()
+    assert.deepEqual([...prompt.tags].map(tag => tag.value), ['blue eyes'])
 })

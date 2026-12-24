@@ -6,22 +6,22 @@
 <div align="center">
 
 [![Forge Neo](https://img.shields.io/badge/Forge-Neo-blue)](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
+[![reForge](https://img.shields.io/badge/reForge-Gradio_6-blue)](https://github.com/Panchovix/stable-diffusion-webui-reForge)
+[![Version](https://img.shields.io/badge/Version-0.5.2-brightgreen)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/eduardoabreu81/sd-webui-prompt-all-in-one-neo?style=flat-square)](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/stargazers)
 
-> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)**
+> **Extension for [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo) and [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge)**
 
 </div>
 
-> ⚠️ **This is a fork.** All core functionality was created by [Physton](https://github.com/Physton) in the original [sd-webui-prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one). This Neo fork exists solely to maintain compatibility with Forge Neo and to apply community-reported UX fixes that were never merged upstream. If you are not running Forge Neo, **please use the original extension instead**.
+> ⚠️ **This is a fork.** All core functionality was created by [Physton](https://github.com/Physton) in the original [sd-webui-prompt-all-in-one](https://github.com/Physton/sd-webui-prompt-all-in-one). This Neo fork exists to keep the extension working on Forge Neo and reForge and to apply community-reported UX fixes that were never merged upstream. If you run neither, **please use the original extension instead**.
 
 ---
 
 ## 📋 Table of Contents
 
 - [What's New](#-whats-new)
-- [Changelog](#-changelog)
-- [Roadmap](#️-roadmap)
 - [Features](#-features)
   - [Quality Presets](#-quality-presets-)
 - [Demo](#-demo)
@@ -34,213 +34,24 @@
 
 ## 🆕 What's New
 
-### v0.4.0: Long Tags & Card Previews
+### v0.5.2 - Numbers Stay as You Typed Them
 
-> Long tags stay inside their box, and the Extra Networks panel loads faster.
+- **Prompt scheduling keeps your numbers** - `[cat:dog:1.0]` no longer turns into `[cat:dog:1]`. The WebUI reads `1.0` as 100% of the steps but `1` as step 1, so the swap happened right at the start. A number in a tag now only changes when you change it in the panel
+- **A LoRA set to 0 stays at 0** - lowering a LoRA to 0 in the panel used to remove the number, and a LoRA without a number loads at full strength
+- **Text after a colon is no longer read as a weight** - `subject: 1girl` lost its space and was treated as the tag `subject` with weight 1, so changing its weight broke the text
+- **The last words you type always become tags** - with [Tag Autocomplete Neo](https://github.com/eduardoabreu81/sd-webui-tagcomplete-neo) installed, clicking outside the prompt while its list was open could leave them out of the panel until your next edit
 
-- **Long tags no longer spill over the panel**: a paragraph wrapped in weight brackets, restored when the page loads, used to overflow its tag and cover the buttons below until you loaded it again from the history. Its box now grows with the text ([#11](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/11))
-- **"Temporary fix for issues caused by css in Firefox" works again**: long tags stay inside their box and end in "…" instead of running off the screen on one line ([#11](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/11))
-- **Lighter Extra Networks cards**: cards show small thumbnails instead of full-size previews, and a card whose image fails falls back to the local preview, the Civitai image or a placeholder instead of a broken image
-- **LoRAs inserted by Forge are recognized**: a LoRA added from its card under its alias is highlighted like any other LoRA
-- **Typed prompts follow the format settings again**: "Remove the spaces" and "Remove the last comma" apply as you type ([#7](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/7))
+### v0.5.1 - LoRA Popup Stays Clear of the Tag
 
-### v0.3.5: LoRA Toggle Fix
+- **The LoRA info popup no longer covers the tag** - with a LoRA that has many trigger words, the popup could open right on top of its tag or of the toolbar above it (weight, brackets, delete), so the tag could not be edited or deleted. It now keeps clear of both: it opens below the tag, or above when it only fits there, and when it fits on neither side it takes the larger one and the trigger words scroll inside the popup
 
-> Toggling a LoRA card off now removes its activation text again.
+### v0.5.0 - Video Previews and LoRA Manager Metadata
 
-- **LoRA activation text is removed correctly**: turning a LoRA card off in Forge's Extra Networks clears the text it added instead of leaving it in the prompt. The extension no longer reformats prompt text it only imports, so Forge's original suffix still matches ([#6](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/6))
+- **Video previews on the cards** - LoRAs with an `.mp4` or `.webm` preview (Forge Neo accepts them) now show a still frame from the middle of the video on the Extra Networks cards, and the info popup plays the video. Before, these cards fell back to the Civitai image or the placeholder ([#13](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/13)), thanks to [@jobobby04](https://github.com/jobobby04), whose frame extraction from [#9](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/pull/9) this is based on
+- **ComfyUI LoRA Manager metadata** - the info popup reads the `.metadata.json` files that [ComfyUI LoRA Manager](https://github.com/willmiao/ComfyUI-Lora-Manager) saves next to your models: model name, base model, trigger words, description and Civitai link. A name or detail you edited there wins over `.civitai.info`, which fills what is missing ([#14](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/issues/14)), thanks to [@jobobby04](https://github.com/jobobby04) for the request
+- **Model info with accents** - `.civitai.info` files with accented or non-Latin text are read correctly on Windows
 
-### v0.3.4 — Responsiveness Fix
-
-> The WebUI no longer freezes while the extension waits on translation or version APIs.
-
-- **The interface stays responsive during AI translation** — translating tags no longer freezes the whole WebUI, Gradio included, while the provider answers (up to 60s on a slow one). Reported and fixed by [@nzs234](https://github.com/nzs234) (#4)
-- **Same treatment for the other slow operations** — checking for updates, installing packages and loading the mbart-50 model no longer block the interface either
-- **The update check can no longer hang forever** — the request to the GitHub / Gitee API now gives up after 10s instead of waiting indefinitely
-- **Translation and prompt generation no longer share OpenAI credentials** — running both at once with different API configs could send one provider's key to the other's endpoint
-- **Weight formatting no longer corrupts tags** — a tag such as `at left: 1girl` is left alone instead of becoming `at left:1.0girl`
-
-### v0.3.3 — Drag Fix
-
-> Fixes a drag-and-drop regression where tags could leak into other prompts.
-
-- **Fixed selection-box interference during drag** — dragging a tag no longer accidentally triggers the multi-select box, which previously corrupted the DOM and caused tags to appear in the wrong prompt area
-
-### v0.3.2 — Stability Patch
-
-> Small patch focused on a smoother BREAK / AND experience.
-
-- **Better issue detection for BREAK / AND interactions** — the extension now handles this scenario more reliably
-- **Move behavior fixed in visual mode** — BREAK / AND can be moved normally again
-- **Consistent quick actions** — delete and common actions stay available in separator mode
-
-### v0.3.1 — UX Patch
-
-> Quality-of-life patch on top of v0.3.0.
-
-- **Prompt Format toggle for BREAK / AND visual separator** — choose between classic keyword chips and visual full-width separator rendering
-- **BREAK / AND drag restored** — separator mode no longer blocks dragging
-- **BREAK / AND quick delete restored** — separator mode keeps quick removal behavior via `x`
-
-### v0.3.0 — UX Features
-
-> Two of the most-requested improvements from the community.
-
-- **BREAK / AND visual separator** — `BREAK` and `AND` tokens now always render as a full-width `— BREAK —` divider in the tag area, making attention boundaries instantly visible (#278)
-- **Export Favorites** — one-click download of all four favorites groups as a single JSON file (#330)
-- **Import Favorites** — restore your favorites from a previously exported file; useful when switching installs or sharing presets (#330)
-
----
-
-## 📖 Changelog
-
-### v0.4.0: Long Tags & Card Previews
-> Tag heights follow their content, and panel cards load thumbnails.
-
-- `_setTagHeight()` measured each tag once, 50 ms after rendering, and pinned its box to that height. On page load the panel can still be hidden or settling, so long tags got a one-line box and overflowed. A `ResizeObserver` now re-syncs the height whenever a tag's content resizes, and a tag measuring 0 keeps its last height (#11)
-- The `firefox-fix` style's `style.min.css` held uncompiled LESS with the spaces stripped, which made its `calc()` widths invalid. It is compiled now, and a one-line long tag ends in an ellipsis (#11)
-- Extra Networks panel cards get WebP thumbnails generated on demand, cached in the system temp folder; `/get_extra_networks` is a sync route so listing models no longer blocks the event loop. Thumbnail idea from #9, by [@jobobby04](https://github.com/jobobby04)
-- A failed card image falls back through the cached thumbnail, the local preview, the first Civitai image, Forge's placeholder and an inline SVG. Adapted from [@asugonomi](https://github.com/asugonomi)'s fork
-- The LoRA lookup recognizes the alias Forge inserts into the prompt when a LoRA card is clicked
-- Prompts typed or pasted into the textarea are formatted again with the remove-space and remove-last-comma settings; Forge's synthetic `updateInput()` events are still imported as-is, so LoRA toggles keep their exact text (#7)
-
-### v0.3.5: LoRA Toggle Fix
-> Prompt sync no longer reformats text it merely imports.
-
-- Imported textarea text is kept as-is during prompt sync, so Forge can remove the original LoRA activation suffix when a LoRA card is toggled off. Tag edits and blacklist filtering still write back to the prompt (#6)
-- Added regression coverage for prompt sync (`tests/prompt-sync.test.cjs`) and rebuilt the frontend bundle
-
-### v0.3.4 — Responsiveness Fix
-> Blocking calls moved off the Uvicorn event loop, plus a prompt-corruption fix.
-
-- `/translate`, `/translates` and `/gen_openai` run their synchronous HTTP work through `run_in_threadpool` (#4, by [@nzs234](https://github.com/nzs234))
-- `/get_version`, `/get_remote_versions` and `/mbart50_initialize` declare no `await`, so they are plain `def` again — FastAPI runs non-async routes on a threadpool
-- `/install_package` wraps its `pip` call in `run_in_threadpool`
-- `get_git_remote_versions()` now sends `timeout=10`; it had none, so an unreachable API could hang the request forever
-- `gen_openai()` and `OpenaiTranslator` use local variables instead of the module-level `openai.api_base` / `openai.api_key`, which concurrent requests could overwrite
-- Reverted the `formatWeight()` integer-to-decimal conversion — `weightNumRegex` is unanchored, so it matched `:1` inside tags whose text merely contains a colon followed by a digit
-
-### v0.3.3 — Drag Fix
-> Fixes a drag-and-drop regression introduced after the BREAK / AND separator improvements.
-
-- Guarded the selection-box logic (`dropMixin.js`) so it aborts while a Sortable drag is active
-- Prevents DOM corruption that caused dragged tags to appear in other prompts or lists
-
-### v0.3.2 — Stability Patch
-> Focused fix release for BREAK / AND interaction flow.
-
-- Improved handling when BREAK / AND interaction problems are detected
-- Restored smooth move behavior in visual separator mode
-- Kept quick actions consistent in separator mode
-
-### v0.3.1 — UX Patch
-> Follow-up fix for BREAK / AND visual separator behavior.
-
-- Added a **Prompt Format** toggle to enable/disable visual separator rendering for `BREAK` / `AND`
-- Fixed a regression where visual separators could block drag-and-drop reordering
-- Fixed quick delete usability for `BREAK` / `AND` in visual separator mode
-
-### v0.3.0 — UX Features
-> Two of the most-requested improvements from the community.
-
-- **BREAK / AND visual separator** — `BREAK` and `AND` tokens now always render as a full-width `— BREAK —` divider in the tag area, making attention boundaries instantly visible (#278)
-- **Export Favorites** — one-click download of all four favorites groups as a single JSON file (#330)
-- **Import Favorites** — restore your favorites from a previously exported file; useful when switching installs or sharing presets (#330)
-
-### v0.2.0 — Quality Presets
-> Per-checkpoint quality tag presets with CivitAI auto-detection.
-
-- **Templates tab** — built-in quality tag sets for Pony, NoobAI, Illustrious, SDXL, SD 1.5, and Flux.1; each family independently toggleable with editable positive and negative overrides
-- **Checkpoints tab** — identifies any installed checkpoint’s model family by querying CivitAI; per-row Detect and Scan All buttons; results cached so the API is never called twice for the same file
-- **Custom tab** — define your own quality tags matched by checkpoint filename; mark as auto-insert to have them applied whenever you switch to that model
-- **Auto-inject on model switch** — quality tags are prepended automatically when you change checkpoints mid-session, if the matched preset has auto-insert enabled
-- **CivitAI API key** stored in **Forge Settings → Prompt All-in-One Neo** (not in browser storage)
-- Duplicate-safe: existing tags are never doubled when injecting presets
-
-### v0.1.2 — Bug Fixes
-> Two long-standing glitches eliminated.
-
-- Fixed a startup flash / double-render that occurred on page load (#328, #289)
-- Fixed LoRA tags incorrectly blinking as “missing” during the initial load before the model list was ready (#269)
-
-### v0.1.1 — UX Improvement Batch
-> Three community-reported issues from the upstream repo fixed.
-
-- Fixed a rare crash when the extra-networks list was modified during iteration (#250)
-- Integer weights now always display with one decimal place (e.g. `1.0`) — prevents layout shifts in the input field (#341) *(reverted 2026-07-04 — it corrupted tags whose text contains a colon followed by a digit, e.g. `at left: 1girl` became `at left:1.0girl`)*
-- Fixed residual space left before/after LoRA tokens when removing them (#294)
-
-### v0.1.0 — Forge Neo Baseline
-> Critical compatibility fixes to make the extension load and run on Forge Neo.
-
-- Removed dependency on a module that no longer exists in Forge Neo (`modules.sd_hijack`)
-- Token counter updated to use the API Forge Neo exposes
-- Safe fallback for a startup argument that was removed from Forge Neo
-
----
-
-## 🗺️ Roadmap
-
-### v0.4.0: Long Tags & Card Previews *(complete)*
-- Tag height follows its content after page load ✅
-- Firefox fix style compiled ✅
-- Thumbnails and fallback previews on panel cards ✅
-- LoRA alias recognized ✅
-- Format settings applied to typed prompts ✅
-
-### v0.3.5: LoRA Toggle Fix *(complete)*
-- LoRA activation text removed on toggle-off ✅
-
-### v0.3.4 — Responsiveness Fix *(complete)*
-- Blocking routes moved off the event loop ✅
-- Timeout on the remote version check ✅
-- OpenAI credentials isolated per request ✅
-- `formatWeight()` prompt corruption fixed ✅
-
-### v0.3.3 — Drag Fix *(complete)*
-- Fixed selection-box interference during Sortable drag ✅
-
-### v0.3.2 — Stability Patch *(complete)*
-- Better issue detection for BREAK / AND interactions ✅
-- BREAK / AND move behavior fixed in visual mode ✅
-- Quick actions preserved in separator mode ✅
-
-### v0.1.0 — Forge Neo Baseline *(complete)*
-- Full compatibility with Forge Neo ✅
-
-### v0.1.1 — UX Improvement Batch *(complete)*
-- Extra-networks crash fix ✅
-- Consistent weight decimal format ✅
-- Clean LoRA token removal ✅
-
-### v0.1.2 — Bug Fixes *(complete)*
-- Startup flash / double-render fix ✅
-- LoRA tag blinking fix on load ✅
-
-### v0.2.0 — Quality Presets *(complete)*
-- Quality tag templates per model family (Pony, NoobAI, Illustrious, SDXL, SD 1.5, Flux.1) ✅
-- CivitAI checkpoint detection with SHA-256 ✅
-- Custom presets matched by filename with auto-insert ✅
-- Auto-inject on model switch ✅
-- CivitAI API key in Forge Settings ✅
-
-### v0.3.0 — UX Features *(complete)*
-- BREAK / AND visual separator in the tag area ✅
-- Export / import favorites list ✅
-
-### v0.3.1 — UX Patch *(complete)*
-- Prompt Format toggle for BREAK / AND visual separator ✅
-- BREAK / AND drag and quick delete behavior preserved in separator mode ✅
-
-### v0.5.0 — Translation Security *(planned)*
-- Secure storage for translation API credentials
-
-### v1.0.0 — First Stable Release *(planned)*
-- All known regressions resolved
-- Full Forge Neo compatibility guarantee
-
-### vNext — Codebase Refactor *(planned)*
-- Rename internal identifiers from the original physton naming to `paio-neo`
+Full version history: [Changelog](https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo/wiki/Changelog) on the wiki.
 
 ---
 
@@ -253,7 +64,7 @@
 - **Intuitive tag interface** — displays prompt tokens as individual styled chips with bilingual (source ↔ translated) comparison
 - **Drag to reorder** — rearrange tags by dragging without retyping
 - **One-click weight adjustment** — increase or decrease tag weight with `(` `)` brackets; configurable step size
-- **Consistent weight format** — integer weights always display with one decimal place (e.g. `1.0`), preventing input-field layout shifts ⭐
+- **Numbers stay as you typed them** — prompt scheduling such as `[cat:dog:5]` is never rewritten ⭐
 - **NovelAI symbol mode** — switch between `()` and `{}` weight notation
 - **Disable/enable tags** without deleting them
 - **One-click delete** per tag or via batch box-select
@@ -279,6 +90,8 @@
 - **LoRA / LyCORIS / Textual Inversion detection** — recognized tokens are highlighted with distinct colors
 - **Existence check** — missing LoRA/embedding names are flagged visually
 - **Popup info panel** — hover a LoRA tag to see its metadata, preview image, and trained keywords
+- **Video previews** - `.mp4` and `.webm` previews (Forge Neo) show a still frame on the cards and play in the popup ⭐
+- **ComfyUI LoRA Manager metadata** - reads the `.metadata.json` files next to your models for the model name, base model, trigger words and description ⭐
 - **No residual space after LoRA tokens** ⭐
 - **Fixed extra-networks crash on concurrent load** ⭐
 
@@ -369,9 +182,9 @@
 
 ## 📦 Installation
 
-### For Forge Neo
+### For Forge Neo and reForge
 
-1. Open Forge Neo WebUI
+1. Open Forge Neo or reForge
 2. Navigate to **Extensions** → **Install from URL**
 3. Paste: `https://github.com/eduardoabreu81/sd-webui-prompt-all-in-one-neo`
 4. Click **Install** and reload WebUI
@@ -379,9 +192,10 @@
 ### Requirements
 
 - ✅ [Stable Diffusion WebUI Forge - Neo](https://github.com/Haoming02/sd-webui-forge-classic/tree/neo)
+- ✅ [reForge](https://github.com/Panchovix/stable-diffusion-webui-reForge) (Gradio 6)
 - ✅ Python 3.10+
 
-> ⚠️ **Not using Forge Neo?** Use the [original physton extension](https://github.com/Physton/sd-webui-prompt-all-in-one) instead. This fork will not work correctly on Automatic1111 or Forge Classic.
+> ⚠️ **Not using Forge Neo or reForge?** Use the [original physton extension](https://github.com/Physton/sd-webui-prompt-all-in-one) instead. This fork will not work correctly on Automatic1111 or Forge Classic.
 
 ---
 

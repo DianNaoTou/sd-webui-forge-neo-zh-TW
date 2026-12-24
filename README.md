@@ -12,22 +12,20 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.34-dnt.1-test.2**（`neo-test`），新增選用的 Anima 加速與相容性修正。[更新說明](docs/releases/2.34-dnt.1-test.2.md)。
+目前測試分支版本為 **2.34-dnt.1-test.3**（`neo-test`），更新提示詞外掛，修正權重與排程數字被改寫的問題。[更新說明](docs/releases/2.34-dnt.1-test.3.md)。
 
-- [下載上一版測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.1/neo-test.zip)
+- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.3/neo-test.zip)
 
-目前正式發布版本：**2.32-tw.1**（上游 2.32），新增 ANIMA RGBA、Moss-Image 編輯、XYZ 文字編碼器比較，整合 Intel WD14 OpenVINO GPU 辨識與繁中翻譯。
+目前正式發布版本：**2.33.1-DNT.1**（上游 Forge Neo 2.33.1），修正首次安裝進度。擴充套件名稱、pip 進度與錯誤會即時顯示。
 
-- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.32-tw.1/neo.zip)
-- [2.32-tw.1 正式發布頁與更新說明](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.32-tw.1)
-- [2.30-tw.1 上一正式版](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.30-tw.1)
+- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-DNT.1/neo.zip)
+- [2.33.1-DNT.1 正式發布頁與更新說明](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT.1)
+- [2.33.1-DNT 上一正式版](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT)
 - [測試版發布紀錄與 ZIP](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases)
 
 新版 **Release 附件 `neo.zip`** 包含 Git 資訊；安裝 Git 後，在解壓的專案資料夾執行 `git pull` 即可更新正式分支 `neo`。GitHub 的 Source code ZIP／Code → Download ZIP 仍不包含 Git 資訊，舊 ZIP 不會自動取得此功能。已有安裝請使用原有 Git 更新方式，不要用 ZIP 覆蓋個人模型或設定。
 
-正式版以已測試的 `2.31-tw.1-test.3` 為來源，**不含 Test 4 的 Intel WD14 OpenVINO GPU 實驗修改**；Intel WD14 沿用 CPU 辨識，該實驗繼續保留在 `neo-test`。
-
-[版本選擇與更新方式](./RELEASES.md) ｜ [本次更新與已知限制](./docs/releases/2.31-tw.1.md) ｜ [完整更新紀錄](./CHANGELOG.md)
+[版本選擇與更新方式](./RELEASES.md) ｜ [本次測試版更新](./docs/releases/2.34-dnt.1-test.3.md) ｜ [完整更新紀錄](./CHANGELOG.md)
 
 Intel B580 高解析度修復仍可能較慢，連續生成的 OOM／DEVICE_LOST 保留為已知限制。本次簡單實測通過不代表所有模型、尺寸與顯示卡皆已驗證。
 
