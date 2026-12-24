@@ -3,14 +3,24 @@ import globals from "../../globals";
 import tinycolor from "tinycolor2";
 
 export default {
+    // Forge Neo accepts .mp4 and .webm previews, which an <img> cannot show.
+    isVideoUrl(url) {
+        return typeof url === 'string' && /\.(mp4|webm)($|[?&#])/i.test(url)
+    },
     // loraRegex: /^\<lora:\s*([^\:]+)\s*(:)?\s*(\-?[0-9\.]+)?\>$/,
     // lora加上metadata 描述词
     loraRegex: /^\<lora:\s*([^\:]+)\s*(:)?\s*(\-?[0-9\.]+)?([^\>]+)?\>/,
     // lycoRegex: /^\<lyco:\s*([^\:]+)\s*(:)?\s*(\-?[0-9\.]+)?\>$/,
     lycoRegex: /^\<lyco:\s*([^\:]+)\s*(:)?\s*(\-?[0-9\.]+)?([^\>]+)?\>$/,
-    weightNumRegex: /(.*):(\-?[0-9\.]+)/,
-    weightNumRegexEN: /(.*):\s*(\-?[0-9\.]+)/,
-    weightNumRegexCN: /(.*)：\s*(\-?[0-9\.]+)/,
+    // The weight number must be the LAST thing in the tag (ignoring any closing
+    // brackets), otherwise plain text like "subject: 1girl" would be read as
+    // the tag "subject" with weight 1 and rewritten to "subject:1.0girl".
+    weightNumRegex: /(.*):(\-?[0-9\.]+)(?=[\)\]\}\>]*$)/,
+    weightNumRegexEN: /(.*):\s*(\-?[0-9\.]+)(?=[\)\]\}\>]*$)/,
+    weightNumRegexCN: /(.*)：\s*(\-?[0-9\.]+)(?=[\)\]\}\>]*$)/,
+    // A LoRA/LyCORIS weight can be followed by more parameters, as in
+    // <lora:name:0.8:te=0.5> or <lora:name:0.8:lbw=FACE>.
+    loraWeightNumRegex: /^(\<(?:lora|lyco):[^\:\>]+(?:\:[^\>]*)?):\s*(\-?[0-9\.]+)(?=\s*[\:\>])/,
     bracketsEN: [
         {'(': '(', ')': ')'},
         {'[': '[', ']': ']'},
@@ -44,11 +54,60 @@ export default {
     },
 
     /**
+     * Format a weight number for the prompt text. Integers stay integers: in
+     * prompt scheduling the WebUI reads "5" as step 5 but "5.0" as 500% of the
+     * steps, so adding a decimal place changes the image.
      * @param {number} n
      * @returns {string}
      */
     formatWeight(n) {
         return String(n)
+    },
+
+    /**
+     * Get the regex that finds the weight number of this tag.
+     * @param {string} text
+     * @returns {RegExp}
+     */
+    getWeightNumRegex(text) {
+        return /^<(lora|lyco):/.test(text) ? this.loraWeightNumRegex : this.weightNumRegex
+    },
+
+    /**
+     * Take the weight number out of a tag. A LoRA with more parameters gets the
+     * number written instead, because they depend on its position.
+     * @param {string} text
+     * @param {number} weightNum
+     * @returns {string}
+     */
+    removeWeightNum(text, weightNum) {
+        if (/^<(lora|lyco):[^:>]+:[^:>]*:/.test(text)) return this.replaceWeightNum(text, weightNum)
+        return text.replace(this.getWeightNumRegex(text), '$1')
+    },
+
+    /**
+     * Add a weight number to a LoRA/LyCORIS that has none, right after its name.
+     * @param {string} text
+     * @param {number} weightNum
+     * @returns {string}
+     */
+    addLoraWeightNum(text, weightNum) {
+        return text.replace(/^<(lora|lyco):[^:>]+/, match => match + ':' + this.formatWeight(weightNum))
+    },
+
+    /**
+     * Write a weight number into a tag. A number that already has this value is
+     * left exactly as typed: [cat:dog:1.0] (100% of the steps) must not become
+     * [cat:dog:1] (step 1).
+     * @param {string} text
+     * @param {number} weightNum
+     * @returns {string}
+     */
+    replaceWeightNum(text, weightNum) {
+        return text.replace(this.getWeightNumRegex(text), (match, before, current) => {
+            if (Number(parseFloat(current).toFixed(6)) === weightNum) return match
+            return before + ':' + this.formatWeight(weightNum)
+        })
     },
 
     /**
@@ -315,7 +374,7 @@ export default {
      * @returns {number}
      */
     getTagWeightNum(tag) {
-        const match = tag.match(this.weightNumRegex)
+        const match = tag.match(this.getWeightNumRegex(tag))
         let weightNum = match ? parseFloat(match[2]) : 1
         return weightNum
     },

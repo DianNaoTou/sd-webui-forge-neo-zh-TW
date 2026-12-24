@@ -3,12 +3,25 @@ import os
 import gradio as gr
 
 from backend.text_processing import emphasis as sd_emphasis
-from modules import localization, shared, shared_gradio_themes, shared_items, ui_components, util
-from modules.options import OptionDiv, OptionHTML, OptionInfo, OptionRow, categories, options_section
+from modules import (
+    localization,
+    shared,
+    shared_gradio_themes,
+    shared_items,
+    ui_components,
+    util,
+)
+from modules.options import (
+    OptionDiv,
+    OptionHTML,
+    OptionInfo,
+    OptionRow,
+    categories,
+    options_section,
+)
 from modules.paths_internal import data_path, default_output_dir
 from modules.shared_cmd_options import cmd_opts
 from modules.upscaler_ui import upscaler_choices
-from modules_forge import presets as forge_presets
 from modules_forge import shared_options as forge_shared_options
 
 options_templates = {}
@@ -32,7 +45,6 @@ restricted_opts = {
 categories.register_category("saving", "Saving")
 categories.register_category("sd", "Stable Diffusion")
 categories.register_category("ui", "User Interface")
-categories.register_category("presets", "Presets")
 categories.register_category("system", "System")
 categories.register_category("postprocessing", "Postprocessing")
 categories.register_category("svdq", "Nunchaku")
@@ -438,7 +450,7 @@ options_templates.update(
             "forbidden_knowledge": OptionInfo(False, "Forbidden Knowledge").info('replace "<b>DPM++ 2s a RF</b>" with "<b>Flux Realistic</b>"').needs_restart(),
             "xyz_use_cost": OptionInfo(True, "Enable the cost system for X/Y/Z Plot").info("swap expensive axis (e.g. Checkpoint) the least number of times ; may generate images out of the order specified in the UI").needs_restart(),
             "div_prompt": OptionDiv(),
-            "prompt_box_style": OptionInfo("Default", "Prompt Layout", gr.Radio, {"choices": ("Default", "Compact", "Scrollable", "Accordion")}).html(f"""
+            "prompt_box_style": OptionInfo("Default", "Prompt Layout", gr.Radio, {"choices": ("Default", "Compact", "Scrollable", "Accordion")}).html("""
 <ul style='margin-left: 1.5em'>
 <li><b>Default:</b> the original Automatic1111 layout</li>
 <li><b>Compact:</b> put Prompts inside the Generate tab, leaving more space for the Gallery</li>
@@ -525,7 +537,9 @@ options_templates.update(
                 """),
             "live_preview_fast_interrupt": OptionInfo(False, "Return image with the selected preview method on interruption").info("speed up interruption"),
             "js_live_preview_in_modal_lightbox": OptionInfo(False, "Show the live previews in full page image viewer"),
-            "show_progress_every_n_steps": OptionInfo(1, "Generate live preview every N step", gr.Slider, {"minimum": -1, "maximum": 32, "step": 1}).info("-1 = only after completion of a batch"),
+            "use_live_previews_percent": OptionInfo(False, "Use a percentage-based live preview interval"),
+            "show_progress_every_n_steps": OptionInfo(1, "Generate live preview every N steps", gr.Slider, lambda: {"minimum": -1, "maximum": 32, "step": 1, "visible": not shared.opts.use_live_previews_percent}).info("-1 = only after completion of a batch"),
+            "show_progress_every_n_percent": OptionInfo(0.1, "Generate live preview every N percent", gr.Slider, lambda: {"minimum": 0.0, "maximum": 1.0, "step": 0.05, "visible": shared.opts.use_live_previews_percent}).info("1.0 = only after completion of a batch"),
             "live_preview_refresh_period": OptionInfo(500, "Progress Bar and Preview update interval").info("in ms"),
             "prevent_screen_sleep_during_generation": OptionInfo(True, "Force the screen to stay awake during generation"),
         },
@@ -611,4 +625,3 @@ options_templates.update(
 )
 
 forge_shared_options.register(options_templates, options_section, OptionInfo)
-forge_presets.register(options_templates)

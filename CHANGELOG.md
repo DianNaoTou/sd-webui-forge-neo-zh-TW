@@ -2,6 +2,35 @@
 
 本專案的重要變更會記錄在此處。
 
+## 2.34-DNT 正式版（2026-12-25）
+
+- 同步 Forge Neo 2.34。設定頁新增預設編輯器，即時預覽可依生成進度百分比更新。Windows 的 NVIDIA 全新安裝改用 PyTorch 2.15.0 與 CUDA 13.4，已有可用環境沿用原本的 PyTorch。
+- Anima 新增選用的 `--ck-anima`，預設關閉。跟隨上游移除 `--automatic-shift`，自訂啟動檔若有此參數，請先移除。
+- 整合 Prompt All-in-One Neo 0.5.2，修正權重、排程數字與 LoRA 權重 0 被改寫的問題。
+- 提示詞外掛的繁中介面改用台灣用語，主介面統一使用「反向提示詞」。[完整更新說明](docs/releases/2.34-DNT.md)。
+
+## 2.34-dnt.1-test.3（2026-12-25）
+
+- 整合 Prompt All-in-One Neo 0.5.2，保留繁中翻譯與提示詞同步功能。
+- 修正冒號後的文字被誤認為權重、提示詞排程的 `1.0` 被改成 `1`，以及 LoRA 權重調為 0 時數字遭移除的問題。
+- 模型預覽支援 MP4 與 WebM 影片縮圖，並可讀取 ComfyUI LoRA Manager 的模型資料。
+- 修正 LoRA 資訊彈窗遮住標籤與工具列的問題。[更新說明](docs/releases/2.34-dnt.1-test.3.md)。
+
+## 2.34-dnt.1-test.2（2026-12-19）
+
+- 整合 Forge Neo 2.34 後續修正至 `8b582a82`，同步 Gradio、VAE、DWPose、ControlLLLite 與 API 選項處理。
+- Anima 新增選用的 `--ck-anima`，預設關閉。啟用後，相同種子也可能產生不同畫面。
+- 跟隨上游移除 `--automatic-shift`。自訂啟動檔若有此參數，請先移除。Shift 仍可手動調整。
+- 修正僅安裝 MSLK 時無法啟動，以及短檔名模式的模型卡選擇。
+- 整合 Prompt All-in-One Neo 0.4.1 的面板掛載修正，保留繁中版的提示詞同步功能。[更新說明](docs/releases/2.34-dnt.1-test.2.md)。
+
+## 2.34-dnt.1-test.1（2026-12-12）
+
+- 同步 Forge Neo 2.34 至 `b0e2cd45`。設定頁新增預設編輯器與繁中翻譯，即時預覽可依生成進度百分比更新。
+- 首次啟動時沿用舊版設定中的模型選擇與採樣參數。已有 `presets/overrides.json` 時保留既有內容。
+- Windows 的 NVIDIA 全新安裝改用 PyTorch 2.15.0 與 CUDA 13.4，已有可用環境沿用原本的 PyTorch。
+- 修正 Windows 首次安裝所需的 SHA-256 驗證與解壓縮。[更新說明](docs/releases/2.34-dnt.1-test.1.md)。
+
 ## 2.33.1-DNT.1 正式修正版（2026-12-06）
 
 - 首次安裝時即時顯示擴充套件名稱、pip 進度和錯誤。安裝 WD14 Tagger 和 CUDA 版 ONNX Runtime 時，終端機可顯示目前步驟。[更新說明](docs/releases/2.33.1-DNT.1.md)。
@@ -15,6 +44,10 @@
 
 - 同步 Forge Neo 2.33，更新 JSON 構圖編輯器、GGUF 量化支援與擴充管理頁。此版跟隨上游移除 ERNIE-Image 原生支援。
 - 整合 Civitai Downloader 1.4.0、Prompt All-in-One Neo v0.4.0、ADetailer-Neo af228eba 與相關繁中介面。[完整更新說明](docs/releases/2.33-DNT.md)。
+
+## 2.33.1-dnt.1-test.2 測試版（2026-12-06）
+
+- 首次安裝時即時顯示擴充套件名稱、pip 進度和錯誤。安裝 WD14 Tagger 和 CUDA 版 ONNX Runtime 時，終端機可顯示目前步驟。[更新說明](docs/releases/2.33.1-dnt.1-test.2.md)。
 
 ## 2.33.1-dnt.1-test.1（2026-12-05）
 

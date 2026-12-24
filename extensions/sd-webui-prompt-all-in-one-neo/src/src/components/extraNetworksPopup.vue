@@ -7,7 +7,9 @@
          v-show="isShow"
          :style="style">
         <div class="popup-main">
-            <img class="info-preview" v-if="data.preview" :src="data.preview" :style="previewStyle" @load="onPreviewLoad"/>
+            <video class="info-preview" v-if="data.preview && isVideoUrl(data.preview)" :src="data.preview"
+                   autoplay loop muted playsinline @loadeddata="reposition"></video>
+            <img class="info-preview" v-else-if="data.preview" :src="data.preview" @load="reposition"/>
             <div class="info-raws">
                 <div class="info-raw">
                     <div class="raw-name">{{ getLang('model_name') }}</div>
@@ -76,15 +78,23 @@ export default {
             from: 'tags',
             data: {},
             style: {},
-            previewStyle: {},
             mouseIn: false,
             eMouseIn: false,
         }
     },
     computed: {},
     mounted() {
+        window.addEventListener('scroll', this.onViewportChange, true)
+        window.addEventListener('resize', this.onViewportChange)
+    },
+    beforeUnmount() {
+        window.removeEventListener('scroll', this.onViewportChange, true)
+        window.removeEventListener('resize', this.onViewportChange)
     },
     methods: {
+        isVideoUrl(url) {
+            return common.isVideoUrl(url)
+        },
         show(e, name, useCallback, showCheckpoints = false, from = 'tags') {
             this.mouseIn = false
             this.eMouseIn = true
@@ -95,7 +105,6 @@ export default {
             this.from = from
             this.data = {}
             this.style = {}
-            this.previewStyle = {}
             let data
             name = name.toLowerCase()
             for (let extraNetwork of this.extraNetworks) {
@@ -144,35 +153,66 @@ export default {
             this.data.modelId = data.civitai_info && data.civitai_info.modelId ? data.civitai_info.modelId : ''
             this.data.civitaiUrl = this.data.modelId ? this.getCivitaiUrl(this.data.modelId) : ''
             this.$nextTick(() => {
-                const eRect = e.getBoundingClientRect()
-                this.style.top = (eRect.top + e.offsetHeight + 4) + 'px'
-                this.style.left = eRect.left + 'px'
-                if (this.data.preview) {
-                    this.previewStyle = {
-                        width: 'auto',
-                        height: this.$refs.extraNetworks.offsetHeight + 'px',
-                    }
-                }
-                this.$nextTick(() => {
-                    this.onPreviewLoad()
-                })
+                this.reposition()
             })
         },
-        onPreviewLoad() {
-            const rect = this.$refs.extraNetworks.getBoundingClientRect()
-            if (rect.right > window.innerWidth) {
-                this.style.left = (window.innerWidth - rect.width - 10) + 'px'
+        // The area the popup must leave free: the tag, plus the toolbar (weight, brackets,
+        // delete...) that a prompt tag shows above itself on hover.
+        getAvoidRect() {
+            const rects = [this.e.getBoundingClientRect()]
+            const main = this.e.closest ? this.e.closest('.prompt-tag-main') : null
+            if (main) {
+                rects.push(main.getBoundingClientRect())
+                const toolbar = main.querySelector('.btn-tag-extend')
+                if (toolbar && toolbar.offsetParent !== null) rects.push(toolbar.getBoundingClientRect())
             }
+            return {
+                top: Math.min(...rects.map(rect => rect.top)),
+                bottom: Math.max(...rects.map(rect => rect.bottom)),
+            }
+        },
+        // The popup is position: fixed, so it is placed in viewport coordinates.
+        // The preview has a fixed size (CSS), so the popup does not change size when the image loads.
+        // It never covers the tag or its toolbar: it opens below, or above when it only fits there,
+        // and when it fits on neither side it takes the larger one and scrolls inside.
+        reposition() {
+            const popup = this.$refs.extraNetworks
+            if (!this.isShow || !popup || !this.e || !this.e.isConnected) return
+            const margin = 8
+            const gap = 4
+            const minHeight = 120
+            const eRect = this.e.getBoundingClientRect()
+            const avoid = this.getAvoidRect()
+            // scrollHeight is the full content height, even while a max-height clips it
+            const width = popup.offsetWidth
+            const height = popup.scrollHeight
+            let left = eRect.left
+            if (left + width > window.innerWidth - margin) left = window.innerWidth - width - margin
+            left = Math.max(margin, left)
+            const roomBelow = window.innerHeight - margin - (avoid.bottom + gap)
+            const roomAbove = avoid.top - gap - margin
+            const below = height <= roomBelow || (height > roomAbove && roomBelow >= roomAbove)
+            const maxHeight = Math.max(minHeight, below ? roomBelow : roomAbove)
+            const shown = Math.min(height, maxHeight)
+            const top = below ? avoid.bottom + gap : avoid.top - gap - shown
+            this.style = {top: top + 'px', left: left + 'px', maxHeight: maxHeight + 'px'}
+        },
+        onViewportChange(event) {
+            if (!this.isShow) return
+            // Scrolling inside the popup itself does not move it
+            if (event && event.target instanceof Node && this.$refs.extraNetworks && this.$refs.extraNetworks.contains(event.target)) return
+            this.reposition()
         },
         _hide() {
             if (!this.isShow) return
             if (this.hideTimer) clearTimeout(this.hideTimer)
+            // A short delay lets the mouse cross the gap between the element and the popup
             this.hideTimer = setTimeout(() => {
                 this.hideTimer = null
                 if (!this.mouseIn && !this.eMouseIn) {
                     this.isShow = false
                 }
-            }, 10)
+            }, 150)
         },
         hide() {
             this.eMouseIn = false

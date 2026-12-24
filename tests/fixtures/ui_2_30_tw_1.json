@@ -110,7 +110,7 @@
     },
     "modules_forge/main_entry.py": {
       "forge_ui_preset": {
-        "call": "Call(func=Attribute(value=Name(id='gr', ctx=Load()), attr='Dropdown', ctx=Load()), args=[], keywords=[keyword(arg='label', value=Constant(value='UI Preset')), keyword(arg='value', value=Attribute(value=Attribute(value=Name(id='shared', ctx=Load()), attr='opts', ctx=Load()), attr='forge_preset', ctx=Load())), keyword(arg='choices', value=Call(func=Attribute(value=Name(id='PresetArch', ctx=Load()), attr='choices', ctx=Load()), args=[], keywords=[])), keyword(arg='elem_id', value=Constant(value='forge_ui_preset'))])",
+        "call": "Call(func=Attribute(value=Name(id='gr', ctx=Load()), attr='Dropdown', ctx=Load()), args=[], keywords=[keyword(arg='label', value=Constant(value='UI Preset')), keyword(arg='value', value=Name(id='selected', ctx=Load())), keyword(arg='choices', value=Name(id='choices', ctx=Load())), keyword(arg='elem_id', value=Constant(value='forge_ui_preset'))])",
         "parents": []
       },
       "setting_sd_model_checkpoint": {

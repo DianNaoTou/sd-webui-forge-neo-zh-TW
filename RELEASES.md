@@ -2,16 +2,16 @@
 
 DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo 上游，自 2.33 起以 `-DNT` 標記正式整合版。測試版沿用帶修訂號和測試序號的格式。日常修改先進入 `neo-test`，確認後再發布至 `neo`。
 
-目前正式分支版本：**2.33.1-DNT.1**（[neo](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo)）。
+目前正式分支版本：**2.34-DNT**（[neo](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo)）。
 
-本次正式修正版沿用 Forge Neo 2.33.1，並納入 [測試版 2.33.1-dnt.1-test.2](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-dnt.1-test.2) 的首次安裝進度修正。
+本次正式版以 Forge Neo 2.34 為基礎，納入 [測試版 2.34-dnt.1-test.3](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.34-dnt.1-test.3) 的更新，並將提示詞外掛的繁中介面改為台灣用語。
 
 ## 如何選擇
 
 | 選項 | 適用情況 | 下載 |
 |---|---|---|
-| 最新正式版：2.33.1-DNT.1 | 一般安裝與後續 Git 更新 | [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/latest) |
-| 上一正式版：2.33.1-DNT | 回退或比對上一版本 | [上一版發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT) |
+| 最新正式版：2.34-DNT | 一般安裝與後續 Git 更新 | [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/latest) |
+| 上一正式版：2.33.1-DNT.1 | 回退或比對上一版本 | [上一版發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT.1) |
 | 測試分支 neo-test | 試用後續更新 | [測試分支](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo-test) · [ZIP 發布紀錄](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases) |
 
 正式版 Release 附件 `neo.zip` 包含精簡 Git 資訊，追蹤 `origin/neo`；測試版附件 `neo-test.zip` 追蹤 `origin/neo-test`。電腦須先安裝 Git，在專案資料夾執行 `git pull` 即可更新對應分支。打包會驗證精確提交、追蹤分支與 checksum，不包含模型、虛擬環境、個人設定或輸出。
@@ -20,11 +20,18 @@ DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo �
 
 ## 本次與歷史說明
 
-- [2.33.1-DNT.1 首次安裝進度修正](docs/releases/2.33.1-DNT.1.md)
+- [2.34-DNT 正式版](docs/releases/2.34-DNT.md)
+- [2.33.1-DNT.1 上一正式版](docs/releases/2.33.1-DNT.1.md)
 - [2.33.1-DNT 正式版](docs/releases/2.33.1-DNT.md)
-- [2.33-DNT 上一正式版](docs/releases/2.33-DNT.md)
+- [2.33-DNT 正式版](docs/releases/2.33-DNT.md)
 - [2.32-tw.1 歷史正式版](docs/releases/2.32-tw.1.md)
-- [2.33-dnt.1-test.2 本次測試更新](docs/releases/2.33-dnt.1-test.2.md)
+- [2.34-dnt.1-test.3 提示詞外掛更新與修正](docs/releases/2.34-dnt.1-test.3.md)
+- [2.34-dnt.1-test.2 Anima 加速選項與相容性修正](docs/releases/2.34-dnt.1-test.2.md)
+- [2.34-dnt.1-test.1 Forge Neo 2.34 上游同步](docs/releases/2.34-dnt.1-test.1.md)
+- [2.33.1-dnt.1-test.2 首次安裝進度修正](docs/releases/2.33.1-dnt.1-test.2.md)
+- [2.33.1-dnt.1-test.1 Forge Neo 2.33.1 上游同步](CHANGELOG.md)
+- [2.33-dnt.1-test.3 繁中介面更新](docs/releases/2.33-dnt.1-test.3.md)
+- [2.33-dnt.1-test.2 插件更新](docs/releases/2.33-dnt.1-test.2.md)
 - [2.33-dnt.1-test.1 Forge Neo 2.33 上游同步](docs/releases/2.33-dnt.1-test.1.md)
 - [2.32-tw.1-test.4 歷史測試版](docs/releases/2.32-tw.1-test.4.md)
 - [2.31-tw.1：歷史更新與已知限制](docs/releases/2.31-tw.1.md)
@@ -55,7 +62,7 @@ git pull --ff-only
 
 ## 版本呈現
 
-正式版介面顯示 `neo 2.33.1-DNT.1`，測試分支顯示 `neo 2.33.1-dnt.1-test.2`。正式版後綴使用大寫 `DNT`，修正可加上修訂號。歷史版本沿用原版號與標籤。
+正式版介面顯示 `neo 2.34-DNT`，測試分支顯示 `neo 2.34-dnt.1-test.3`。品牌名稱與正式版使用大寫 **DNT**，測試版字串使用小寫 `dnt`。歷史版本沿用原版號與標籤。
 
 ## 發布紀錄規則
 

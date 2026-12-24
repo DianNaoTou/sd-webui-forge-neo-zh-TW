@@ -21,15 +21,17 @@ class NovemberSyncTests(unittest.TestCase):
     def test_checkpoint_cards_accept_empty_metadata_and_map_long_names(self):
         tree = ast.parse((ROOT/'modules/ui_settings.py').read_text())
         fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_change_model')
-        opts = types.SimpleNamespace(sd_modules_dropdown_use_short=True)
+        opts = types.SimpleNamespace(sd_modules_dropdown_use_short=True, sd_checkpoint_dropdown_use_short=False)
         ns = dict(json=json, gr=types.SimpleNamespace(update=lambda **kw:kw, skip=lambda:None, Warning=Mock()),
                   shared=types.SimpleNamespace(opts=opts),
                   main_entry=types.SimpleNamespace(module_map={'vae':'folder/vae'}),
-                  sd_models=types.SimpleNamespace(get_closet_checkpoint_match=lambda x:types.SimpleNamespace(name=x)))
+                  sd_models=types.SimpleNamespace(get_closet_checkpoint_match=lambda x:types.SimpleNamespace(name=x, short_title="short")))
         exec(compile(ast.Module(body=[fn], type_ignores=[]), 'card-test', 'exec'), ns)
         change = ns['_change_model']
         self.assertEqual(change('sdxl',''), [{'value':'sdxl'},None])
         self.assertEqual(change('sdxl','["vae"]')[1], {'value':['vae']})
+        opts.sd_checkpoint_dropdown_use_short = True
+        self.assertEqual(change('folder/sdxl', '')[0], {'value': 'short'})
         opts.sd_modules_dropdown_use_short=False
         self.assertEqual(change('sdxl','["vae"]')[1], {'value':['folder/vae']})
         self.assertEqual(change('sdxl','{}'), [None,None])
