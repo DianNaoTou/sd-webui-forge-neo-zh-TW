@@ -83,7 +83,9 @@ class OverrideTests(unittest.TestCase):
         self.assertEqual(opts.forge_additional_modules, ['/te/clip.safetensors', vaes['old.safetensors']])
 
     def process_namespace(self, cleanup):
-        opts = types.SimpleNamespace(data={'forge_additional_modules': ['clip', 'old']})
+        opts = types.SimpleNamespace(data={'forge_additional_modules': ['clip', 'old']},
+                                     data_labels={'forge_additional_modules': None, 'samples_filename_pattern': None},
+                                     get_default=lambda key: {'samples_filename_pattern': '[seed]'}.get(key))
         opts.forge_additional_modules = opts.data['forge_additional_modules']
         set_config = Mock()
         sd_vae = types.SimpleNamespace(vae_dict={'old': 'old'}, reload_vae_weights=Mock(return_value=True), restore_vae_weights=Mock())
@@ -114,6 +116,14 @@ class OverrideTests(unittest.TestCase):
             ns['process_images'](p)
         ns['sd_vae'].restore_vae_weights.assert_called_once()
         p.scripts.cleanup_processing.assert_called_once_with(p)
+
+    def test_temporary_override_of_unsaved_option_restores_its_default(self):
+        ns, p = self.process_namespace(Mock())
+        p.override_settings['samples_filename_pattern'] = 'temporary'
+        p.override_settings['not_an_option'] = 'ignored'
+        self.assertEqual(ns['process_images'](p), 'result')
+        self.assertEqual(ns['set_config'].call_args.args[0],
+                         {'forge_additional_modules': ['clip', 'old'], 'samples_filename_pattern': '[seed]'})
 
 
 class MOSSNumericsTests(unittest.TestCase):

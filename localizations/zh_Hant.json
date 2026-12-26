@@ -9796,5 +9796,9 @@
   "(1.0 = only after completion of a batch)": "（1.0 = 每批生成完成後更新）",
   "txt2img Hires. Fix": "文生圖高解析度修復",
   "Use \"Reload UI\" to refresh the main Preset dropdown": "使用「重新載入介面」更新主畫面的預設選單",
-  "Rename: change the name of the currently selected Preset to \"Preset Name\" ; New: add a new Preset with \"Preset Name\" name and \"Architecture\" values": "重新命名會用「預設名稱」改名。新增會依「預設名稱」與「架構」建立預設。"
+  "Rename: change the name of the currently selected Preset to \"Preset Name\" ; New: add a new Preset with \"Preset Name\" name and \"Architecture\" values": "重新命名會用「預設名稱」改名。新增會依「預設名稱」與「架構」建立預設。",
+  "Save Original Image": "儲存原始圖片",
+  "(before PiD)": "（PiD 處理前）",
+  "Override Sampling Parameters": "覆寫採樣參數",
+  "(show PiD parameters in infotext)": "（在生成資訊中顯示 PiD 參數）"
 }
