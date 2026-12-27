@@ -83,7 +83,8 @@ class OverrideTests(unittest.TestCase):
         self.assertEqual(opts.forge_additional_modules, ['/te/clip.safetensors', vaes['old.safetensors']])
 
     def process_namespace(self, cleanup):
-        opts = types.SimpleNamespace(data={'forge_additional_modules': ['clip', 'old']})
+        opts = types.SimpleNamespace(data={'forge_additional_modules': ['clip', 'old']},
+                                     data_labels={'forge_additional_modules': None}, get_default=Mock(return_value=None))
         opts.forge_additional_modules = opts.data['forge_additional_modules']
         set_config = Mock()
         sd_vae = types.SimpleNamespace(vae_dict={'old': 'old'}, reload_vae_weights=Mock(return_value=True), restore_vae_weights=Mock())

@@ -8,7 +8,8 @@
 
 - Intel Arc 改用 PyTorch 2.16.0 XPU 與 OpenVINO 2026.5.1。B580 使用原生 SDPA 時偶發的 NaN／黑圖，在 4 萬次運算測試中未再出現。
 - Intel Arc 的 VAE 預設精度由 fp32 改為 bf16，降低高解析度解碼的顯存用量並加快出圖。需要時可自行加上 `--fp32-vae`。
-- NVIDIA 的啟動設定與套件版本不變，兩個平台沿用相同版本號。[更新說明](docs/releases/2.34-dnt.1-test.4.md)。
+- 同步 Forge Neo 上游至 `a926d8bc`，包含部分載入時的系統記憶體改善、「從檔案讀取提示詞」新參數，以及 PiD 與 XYZ 圖表修正。
+- NVIDIA 的啟動設定與 PyTorch 版本不變，兩個平台沿用相同版本號。[更新說明](docs/releases/2.34-dnt.1-test.4.md)。
 
 ## 2.34-dnt.1-test.3（2026-12-25）
 
