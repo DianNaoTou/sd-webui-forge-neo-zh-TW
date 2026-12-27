@@ -1,6 +1,6 @@
 # Intel Arc 安裝與啟動
 
-本測試版 **2.31-tw.1-test.5** 的 Intel Arc 統一使用官方 PyTorch XPU 與 WD14 GPU 啟動流程：
+本測試版 **2.34-dnt.1-test.4** 的 Intel Arc 統一使用官方 PyTorch XPU 與 WD14 GPU 啟動流程：
 
 ```bat
 webui-user-intel-arc.bat
@@ -13,12 +13,13 @@ webui-user-intel-arc.bat
 
 `webui-user-intel-arc.bat` 現在先執行 `tools/launch_wd14_gpu.py`，準備獨立 OpenVINO worker，再進入官方 XPU profile。Test 4 的 `webui-user-intel-arc-wd14-gpu.bat` 已移除，原 CPU-only BAT 內容不再保留。
 
-首次會建立 `runtime/wd14-openvino/venv`（OpenVINO 2026.3.1／numpy 2.3.5）；已使用 Test 4 者沿用環境與編譯快取，不必重裝。GPU 設定、載入或推論失敗仍自動退回 CPU，且保留錯誤原因。套件不裝入生圖 venv，不替換 Torch／ONNX Runtime。明確選用 CPU 的參數仍優先。
+首次會建立 `runtime/wd14-openvino/venv`（OpenVINO 2026.5.1／numpy 2.3.5）；既有環境會在啟動時自動更新。GPU 設定、載入或推論失敗仍自動退回 CPU，且保留錯誤原因。套件不裝入生圖 venv，不替換 Torch／ONNX Runtime。明確選用 CPU 的參數仍優先。
 
 多 GPU 可執行 `webui-user-intel-arc.bat --wd14-device GPU.0`，索引請依實際裝置名稱確認。其他生圖參數照常傳入。使用者於 2026-10-25 回報 B580／Test 4 專用啟動檔功能正常；這是初步功能回報，未提供完整模型、速度或長時間測試資料。詳見 [Test 5 說明](docs/releases/2.31-tw.1-test.5.md)。
 
 - Python：專案專用 3.13.12，由啟動器準備，不修改系統 Python。
-- 依賴：Torch 2.14.1+xpu／TorchVision 0.29.1+xpu。
+- 依賴：Torch 2.16.0+xpu／TorchVision 0.29.1+xpu。
+- 精度：UNet 與 VAE 預設 bf16；可加 `--fp32-vae` 或 `--fp16-vae` 覆寫 VAE 精度。
 - 虛擬環境：`venv-xpu-official`，與 NVIDIA 獨立。
 - 設定／快取／輸出：`runtime/xpu-ab/official`，沿用既有官方組設定，不覆寫。
 - 模型：共用專案 `models`，無需重新下載。
@@ -38,7 +39,8 @@ webui-user-intel-arc.bat
 
 ## B580 建議操作與驗證
 
-採樣預設原生 SDPA。使用者已回報開啟「Never OOM 記憶體最佳化 → 對VAE啟用（始終分塊）」後，原先 HR 結束階段的嚴重記憶體壓力明顯改善；「為 UNet 啟用（始終卸載）」保持不勾。
+採樣預設原生 SDPA。Torch 2.16.0 已不需要 `--xpu-sdpa sliced`，該參數會明顯降低速度，自訂啟動檔若有請移除。
+放大 2 倍等大尺寸建議開啟 VAE 始終分塊；一般尺寸不必開啟。使用者已回報開啟「Never OOM 記憶體最佳化 → 對VAE啟用（始終分塊）」後，原先 HR 結束階段的嚴重記憶體壓力明顯改善；「為 UNet 啟用（始終卸載）」保持不勾。
 此選項由使用者在 UI 選擇，本次沒有強制改寫預設值。此次簡化仍沿用官方組設定；請確認勾選狀態。
 
 更新後請驗證基本生圖、原本 HR 參數連續兩次、VAE 是否仍 OOM，以及生成後系統反應。A380 與其他 Arc 尚未在本輪驗證。

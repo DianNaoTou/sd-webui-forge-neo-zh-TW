@@ -12,9 +12,9 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.34-dnt.1-test.3**（`neo-test`），更新提示詞外掛，修正權重與排程數字被改寫的問題。[更新說明](docs/releases/2.34-dnt.1-test.3.md)。
+目前測試分支版本為 **2.34-dnt.1-test.4**（`neo-test`），更新 Intel Arc 套件並加快 Intel 出圖，NVIDIA 設定不變。[更新說明](docs/releases/2.34-dnt.1-test.4.md)
 
-- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.3/neo-test.zip)
+- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.4/neo-test.zip)
 
 目前正式發布版本：**2.33.1-DNT.1**（上游 Forge Neo 2.33.1），修正首次安裝進度。擴充套件名稱、pip 進度與錯誤會即時顯示。
 
@@ -25,7 +25,7 @@
 
 新版 **Release 附件 `neo.zip`** 包含 Git 資訊；安裝 Git 後，在解壓的專案資料夾執行 `git pull` 即可更新正式分支 `neo`。GitHub 的 Source code ZIP／Code → Download ZIP 仍不包含 Git 資訊，舊 ZIP 不會自動取得此功能。已有安裝請使用原有 Git 更新方式，不要用 ZIP 覆蓋個人模型或設定。
 
-[版本選擇與更新方式](./RELEASES.md) ｜ [本次測試版更新](./docs/releases/2.34-dnt.1-test.3.md) ｜ [完整更新紀錄](./CHANGELOG.md)
+[版本選擇與更新方式](./RELEASES.md) ｜ [本次測試版更新](./docs/releases/2.34-dnt.1-test.4.md) ｜ [完整更新紀錄](./CHANGELOG.md)
 
 Intel B580 高解析度修復仍可能較慢，連續生成的 OOM／DEVICE_LOST 保留為已知限制。本次簡單實測通過不代表所有模型、尺寸與顯示卡皆已驗證。
 
@@ -78,7 +78,7 @@ ADetailer-Neo 等插件需要的偵測模型，會按照插件原有機制在需
 | 平台 | 啟動檔 | PyTorch | 狀態 |
 |---|---|---|---|
 | NVIDIA | `webui-user.bat` | Forge Neo 上游預設 CUDA 版本 | 跟隨上游維護 |
-| Intel Arc | `webui-user-intel-arc.bat` | 官方 PyTorch 2.14.1+xpu | 官方 XPU 生圖；測試版另啟用 WD14 GPU |
+| Intel Arc | `webui-user-intel-arc.bat` | 官方 PyTorch 2.16.0+xpu | 官方 XPU 生圖；測試版另啟用 WD14 GPU |
 
 兩種啟動方式共用同一套 Forge Neo、繁體中文、內建插件與模型目錄，但使用不同的虛擬環境，避免 CUDA 與 XPU 套件互相覆蓋。
 
@@ -121,7 +121,7 @@ webui-user.bat
 webui-user-intel-arc.bat
 ```
 
-使用獨立的 `venv-xpu-official` 與官方 PyTorch 2.14.1+xpu。本測試版先準備獨立 WD14 OpenVINO GPU 環境，再啟動官方 XPU 生圖流程；既有設定、模型、快取及 7862 埠沿用。原 CPU-only 啟動流程由此取代，不再保留第二個 Intel BAT。GPU 失敗的 CPU 自動退回與顯式 CPU 選項仍保留。完整說明見 [`INTEL_ARC_SETUP.md`](./INTEL_ARC_SETUP.md)。
+使用獨立的 `venv-xpu-official` 與官方 PyTorch 2.16.0+xpu。本測試版先準備獨立 WD14 OpenVINO GPU 環境，再啟動官方 XPU 生圖流程；既有設定、模型、快取及 7862 埠沿用。原 CPU-only 啟動流程由此取代，不再保留第二個 Intel BAT。GPU 失敗的 CPU 自動退回與顯式 CPU 選項仍保留。完整說明見 [`INTEL_ARC_SETUP.md`](./INTEL_ARC_SETUP.md)。
 
 兩種版本都保留 Forge Neo 原本的安裝體驗：首次啟動會先以專案內的 `uv` 準備固定版本 Python 3.13.12，再建立對應的虛擬環境，並由 Forge Neo 安裝器自動安裝 PyTorch、核心相依套件與插件相依套件。它不會修改系統 Python，也不會自動安裝顯示卡驅動程式或 Stable Diffusion 主模型。
 

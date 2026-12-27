@@ -33,7 +33,7 @@ class XPUProfileTests(unittest.TestCase):
             self.assertTrue(Path(env[name]).is_relative_to(state))
         for name in ('PYTHONPATH','COMMANDLINE_ARGS','FORGE_ORT_CUDA13','PIP_TARGET'):
             self.assertNotIn(name,env)
-        self.assertIn('2.14.1+xpu',env['TORCH_COMMAND'])
+        self.assertIn('2.16.0+xpu',env['TORCH_COMMAND'])
         self.assertIn('0.29.1+xpu',env['TORCH_COMMAND'])
         self.assertEqual(base['FORGE_ORT_CUDA13'],'1')
 
@@ -88,6 +88,13 @@ class XPUProfileTests(unittest.TestCase):
                     '--update-all-extensions','--build-native','--kernel-wheel=x.whl','--kernel-sha256'):
             with self.assertRaises(ValueError):
                 profiles.command_args(self.root,state,'official',[bad])
+
+    def test_vae_precision_defaults_to_bf16_and_can_be_overridden(self):
+        _,state=profiles.paths(self.root,'official')
+        self.assertIn('--bf16-vae',profiles.command_args(self.root,state,'official',[]))
+        args=profiles.command_args(self.root,state,'official',['--fp32-vae'])
+        self.assertIn('--fp32-vae',args)
+        self.assertNotIn('--bf16-vae',args)
 
     def test_official_requirements_preserve_core_comfy_kitchen(self):
         _,state=profiles.paths(self.root,'official')
