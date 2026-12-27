@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OPENVINO = '2026.3.1'
+OPENVINO = '2026.5.1'
 NUMPY = '2.3.5'
 
 
