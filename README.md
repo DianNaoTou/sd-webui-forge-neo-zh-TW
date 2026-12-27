@@ -12,20 +12,20 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.34-dnt.1-test.4**（`neo-test`），更新 Intel Arc 套件並加快 Intel 出圖，NVIDIA 設定不變。[更新說明](docs/releases/2.34-dnt.1-test.4.md)
+目前測試分支版本為 **2.34-dnt.1-test.5**（`neo-test`），補齊介面中漏翻的繁體中文，Intel 與 NVIDIA 的程式和設定與 test.4 相同。[更新說明](docs/releases/2.34-dnt.1-test.5.md)
 
-- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.4/neo-test.zip)
+- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.5/neo-test.zip)
 
-目前正式發布版本：**2.33.1-DNT.1**（上游 Forge Neo 2.33.1），修正首次安裝進度。擴充套件名稱、pip 進度與錯誤會即時顯示。
+目前正式發布版本：**2.34-DNT**（上游 Forge Neo 2.34），新增預設編輯器，並更新提示詞外掛與台灣用語。
 
-- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.33.1-DNT.1/neo.zip)
-- [2.33.1-DNT.1 正式發布頁與更新說明](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT.1)
-- [2.33.1-DNT 上一正式版](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT)
+- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-DNT/neo.zip)
+- [2.34-DNT 正式發布頁與更新說明](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.34-DNT)
+- [2.33.1-DNT.1 上一正式版](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT.1)
 - [測試版發布紀錄與 ZIP](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases)
 
 新版 **Release 附件 `neo.zip`** 包含 Git 資訊；安裝 Git 後，在解壓的專案資料夾執行 `git pull` 即可更新正式分支 `neo`。GitHub 的 Source code ZIP／Code → Download ZIP 仍不包含 Git 資訊，舊 ZIP 不會自動取得此功能。已有安裝請使用原有 Git 更新方式，不要用 ZIP 覆蓋個人模型或設定。
 
-[版本選擇與更新方式](./RELEASES.md) ｜ [本次測試版更新](./docs/releases/2.34-dnt.1-test.4.md) ｜ [完整更新紀錄](./CHANGELOG.md)
+[版本選擇與更新方式](./RELEASES.md) ｜ [本次測試版更新](./docs/releases/2.34-dnt.1-test.5.md) ｜ [完整更新紀錄](./CHANGELOG.md)
 
 Intel B580 高解析度修復仍可能較慢，連續生成的 OOM／DEVICE_LOST 保留為已知限制。本次簡單實測通過不代表所有模型、尺寸與顯示卡皆已驗證。
 
