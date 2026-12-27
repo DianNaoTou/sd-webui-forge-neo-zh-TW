@@ -12,7 +12,7 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.34-dnt.1-test.5**（`neo-test`），補齊介面中漏翻的繁體中文，Intel 與 NVIDIA 的程式和設定與 test.4 相同。[更新說明](docs/releases/2.34-dnt.1-test.5.md)
+目前測試分支版本為 **2.34-dnt.1-test.5**（`neo-test`），補齊介面中漏翻的繁體中文，並合併上游 3 個修正，Intel 與 NVIDIA 的套件和設定不變。[更新說明](docs/releases/2.34-dnt.1-test.5.md)
 
 - [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.5/neo-test.zip)
 

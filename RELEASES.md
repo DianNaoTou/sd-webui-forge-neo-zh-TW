@@ -4,7 +4,7 @@ DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo �
 
 目前正式分支版本：**2.34-DNT**（[neo](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/tree/neo)）。
 
-目前測試版為 **[2.34-dnt.1-test.5](docs/releases/2.34-dnt.1-test.5.md)**，以 Forge Neo 2.34 為基礎，補齊介面中漏翻的繁體中文，Intel 與 NVIDIA 的程式和設定與 test.4 相同。
+目前測試版為 **[2.34-dnt.1-test.5](docs/releases/2.34-dnt.1-test.5.md)**，以 Forge Neo 2.34 為基礎，補齊介面中漏翻的繁體中文，並合併上游 3 個修正，Intel 與 NVIDIA 的套件和設定不變。
 
 ## 如何選擇
 
@@ -20,7 +20,7 @@ DNT 整合版以繁體中文使用者為主要對象。版號跟隨 Forge Neo �
 
 ## 本次與歷史說明
 
-- [2.34-dnt.1-test.5 補齊繁體中文介面](docs/releases/2.34-dnt.1-test.5.md)
+- [2.34-dnt.1-test.5 補齊繁體中文介面與上游修正](docs/releases/2.34-dnt.1-test.5.md)
 - [2.34-dnt.1-test.4 Intel Arc 套件與速度更新](docs/releases/2.34-dnt.1-test.4.md)
 - [2.34-dnt.1-test.3 提示詞外掛更新與修正](docs/releases/2.34-dnt.1-test.3.md)
 - [2.34-dnt.1-test.2 Anima 加速選項與相容性修正](docs/releases/2.34-dnt.1-test.2.md)
