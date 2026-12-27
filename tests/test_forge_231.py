@@ -11,6 +11,7 @@ import json
 import lzma
 import math
 from pathlib import Path
+import sys
 import types
 import unittest
 from unittest.mock import Mock, patch
@@ -25,6 +26,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class StateDictTests(unittest.TestCase):
+    def setUp(self):
+        # The loader imports backend.operations, which needs a device and psutil.
+        operations = types.ModuleType('backend.operations')
+        operations.ForgeOperations = types.SimpleNamespace(Embedding=type('Embedding', (), {}))
+        operations.ForgeOperationsGGUF = types.SimpleNamespace()
+        patcher = patch.dict(sys.modules, {'backend.operations': operations})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_prefix_filter_never_treats_string_as_characters(self):
         from backend.state_dict import load_state_dict
         model = torch.nn.Module()
