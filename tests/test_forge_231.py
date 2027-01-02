@@ -11,7 +11,9 @@ import json
 import lzma
 import math
 from pathlib import Path
+import sys
 import types
+from typing import Optional
 import unittest
 from unittest.mock import Mock, patch
 
@@ -25,6 +27,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class StateDictTests(unittest.TestCase):
+    def setUp(self):
+        # The loader imports backend.operations, which needs a device and psutil.
+        operations = types.ModuleType('backend.operations')
+        operations.ForgeOperations = types.SimpleNamespace(Embedding=type('Embedding', (), {}))
+        operations.ForgeOperationsGGUF = types.SimpleNamespace()
+        patcher = patch.dict(sys.modules, {'backend.operations': operations})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_prefix_filter_never_treats_string_as_characters(self):
         from backend.state_dict import load_state_dict
         model = torch.nn.Module()
@@ -83,11 +94,14 @@ class OverrideTests(unittest.TestCase):
         self.assertEqual(opts.forge_additional_modules, ['/te/clip.safetensors', vaes['old.safetensors']])
 
     def process_namespace(self, cleanup):
-        opts = types.SimpleNamespace(data={'forge_additional_modules': ['clip', 'old']})
+        opts = types.SimpleNamespace(data={'forge_additional_modules': ['clip', 'old']},
+                                     data_labels={'forge_additional_modules': None, 'samples_filename_pattern': None},
+                                     get_default=lambda key: {'samples_filename_pattern': '[seed]'}.get(key))
         opts.forge_additional_modules = opts.data['forge_additional_modules']
         set_config = Mock()
         sd_vae = types.SimpleNamespace(vae_dict={'old': 'old'}, reload_vae_weights=Mock(return_value=True), restore_vae_weights=Mock())
-        ns = dict(StableDiffusionProcessing=object, Processed=object, opts=opts,
+        ns = dict(StableDiffusionProcessing=object, Processed=object, Optional=Optional, opts=opts,
+                  conditioning_batch=types.SimpleNamespace(ConditioningBatch=object),
                   shared=types.SimpleNamespace(opts=opts), sd_vae=sd_vae, set_config=set_config,
                   sd_models=types.SimpleNamespace(checkpoint_aliases={}),
                   manage_model_and_prompt_cache=Mock(), sd_samplers=types.SimpleNamespace(fix_p_invalid_sampler_and_scheduler=Mock()),
@@ -114,6 +128,14 @@ class OverrideTests(unittest.TestCase):
             ns['process_images'](p)
         ns['sd_vae'].restore_vae_weights.assert_called_once()
         p.scripts.cleanup_processing.assert_called_once_with(p)
+
+    def test_temporary_override_of_unsaved_option_restores_its_default(self):
+        ns, p = self.process_namespace(Mock())
+        p.override_settings['samples_filename_pattern'] = 'temporary'
+        p.override_settings['not_an_option'] = 'ignored'
+        self.assertEqual(ns['process_images'](p), 'result')
+        self.assertEqual(ns['set_config'].call_args.args[0],
+                         {'forge_additional_modules': ['clip', 'old'], 'samples_filename_pattern': '[seed]'})
 
 
 class MOSSNumericsTests(unittest.TestCase):

@@ -419,7 +419,7 @@ class FilenameGenerator:
         "sampler_scheduler": lambda self: self.p and get_sampler_scheduler(self.p, True),
         "scheduler": lambda self: self.p and get_sampler_scheduler(self.p, False),
         "model_hash": lambda self: getattr(self.p, "sd_model_hash", shared.sd_model.sd_model_hash),
-        "model_name": lambda self: sanitize_filename_part(shared.sd_model.sd_checkpoint_info.name_for_extra, replace_spaces=False),
+        "model_name": lambda self: sanitize_filename_part(getattr(self.p, "sd_model_name", None) or shared.sd_model.sd_checkpoint_info.name_for_extra, replace_spaces=False),
         "model_architecture": lambda self: self.model_architecture(),
         "date": lambda self: datetime.datetime.now().strftime("%Y-%m-%d"),
         "datetime": lambda self, *args: self.datetime(*args),  # accepts formats: [datetime], [datetime<Format>], [datetime<Format><Time Zone>]
@@ -637,11 +637,11 @@ def save_image_with_geninfo(image, geninfo, filename, extension=None, existing_p
         else:
             pnginfo_data = None
 
-        image.save(filename, format=image_format, quality=opts.jpeg_quality, pnginfo=pnginfo_data)
+        image.save(filename, format=image_format, pnginfo=pnginfo_data)
 
     elif extension.lower() in (".jpg", ".jpeg", ".webp"):
         if image.mode == "RGBA" and extension.lower() in (".jpg", ".jpeg"):
-            image = image.convert("RGB")
+            image = flatten(image, opts.img2img_background_color)
         elif image.mode == "I;16":
             image = image.point(lambda p: p * (255 / 65535)).convert("L")
 
@@ -665,7 +665,11 @@ def save_image_with_geninfo(image, geninfo, filename, extension=None, existing_p
         else:
             exif_bytes = None
 
-        image.save(filename, format=image_format, quality=opts.jpeg_quality, exif=exif_bytes)
+        save_kwargs = {"quality": opts.jpeg_quality, "exif": exif_bytes}
+        if extension.lower() == ".jxl" and (opts.jpeg_quality == 100 or opts.webp_lossless):
+            save_kwargs.update({"quality": 100, "lossless": True})
+
+        image.save(filename, format=image_format, **save_kwargs)
     elif extension.lower() == ".gif":
         image.save(filename, format=image_format, comment=geninfo)
     else:

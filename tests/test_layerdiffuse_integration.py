@@ -2,6 +2,7 @@
 
 No Forge startup, dependency installation, network requests or model weights.
 """
+import os
 import ast
 from enum import Enum
 import hashlib
@@ -243,7 +244,10 @@ class DownloadTests(unittest.TestCase):
             with patch.dict('sys.modules', {'modules.util':module}):
                 self.assertEqual(downloads.load_file_from_url(url=url, model_dir=folder, file_name=path.name),str(path))
                 self.assertEqual(module.load_file_from_url.call_args.kwargs['hash_prefix'], expected)
+                stamp = path.stat().st_mtime_ns
                 path.write_bytes(b'bad!')
+                # Same size within one Windows timestamp tick would hit the digest cache.
+                os.utime(path, ns=(stamp + 10**9, stamp + 10**9))
                 with self.assertRaisesRegex(ValueError, '驗證失敗'):
                     downloads.load_file_from_url(url=url, model_dir=folder, file_name=path.name)
                 self.assertEqual(path.read_bytes(), b'bad!')

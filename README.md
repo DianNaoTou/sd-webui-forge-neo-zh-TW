@@ -12,14 +12,14 @@
 
 ## 版本與下載
 
-目前正式版：**2.34-DNT**（上游 Forge Neo 2.34）。
+目前正式版：**2.35-DNT**（上游 Forge Neo 2.35）。
 
-- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-DNT/neo.zip)
-- [SHA-256 校驗檔](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-DNT/neo.zip.sha256)
-- [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.34-DNT) ｜ [本版更新說明](docs/releases/2.34-DNT.md)
-- [上一正式版 2.33.1-DNT.1](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.33.1-DNT.1)
+- [下載正式版 neo.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.35-DNT/neo.zip)
+- [SHA-256 校驗檔](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.35-DNT/neo.zip.sha256)
+- [正式發布頁](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.35-DNT) ｜ [本版更新說明](docs/releases/2.35-DNT.md)
+- [上一正式版 2.34-DNT](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/tag/2.34-DNT)
 
-本版同步 Forge Neo 2.34，新增預設編輯器，並更新提示詞外掛與台灣用語。
+本版同步 Forge Neo 2.35，Intel Arc B580 出圖大幅加速，新增「預測快取」加速模式，並補齊繁中介面。
 
 正式版附件 `neo.zip` 包含 Git 資訊，解壓後執行 `git pull --ff-only` 即可更新正式分支 `neo`。GitHub 自動產生的 Source code ZIP／Code → Download ZIP 不含 Git 資訊。已有安裝請沿用 Git 更新方式，避免用 ZIP 覆蓋個人設定與模型。
 
@@ -74,7 +74,7 @@ ADetailer-Neo 等插件需要的偵測模型，會按照插件原有機制在需
 | 平台 | 啟動檔 | PyTorch | 狀態 |
 |---|---|---|---|
 | NVIDIA | `webui-user.bat` | Forge Neo 上游預設 CUDA 版本 | 跟隨上游維護 |
-| Intel Arc | `webui-user-intel-arc.bat` | 官方 PyTorch 2.14.1+xpu | 官方 XPU 生圖；獨立 WD14 OpenVINO GPU 辨識 |
+| Intel Arc | `webui-user-intel-arc.bat` | 官方 PyTorch 2.16.0+xpu | 官方 XPU 生圖；獨立 WD14 OpenVINO GPU 辨識 |
 
 兩種啟動方式共用同一套 Forge Neo、繁體中文、內建插件與模型目錄，但使用不同的虛擬環境，避免 CUDA 與 XPU 套件互相覆蓋。
 
@@ -117,7 +117,7 @@ webui-user.bat
 webui-user-intel-arc.bat
 ```
 
-使用獨立的 `venv-xpu-official` 與官方 PyTorch 2.14.1+xpu。啟動時先準備獨立 WD14 OpenVINO GPU 環境，再啟動官方 XPU 生圖流程；既有設定、模型、快取及 7862 埠沿用。原 CPU-only 啟動流程由此取代，不再保留第二個 Intel BAT。GPU 失敗的 CPU 自動退回與顯式 CPU 選項仍保留。完整說明見 [`INTEL_ARC_SETUP.md`](./INTEL_ARC_SETUP.md)。
+使用獨立的 `venv-xpu-official` 與官方 PyTorch 2.16.0+xpu。啟動時先準備獨立 WD14 OpenVINO GPU 環境，再啟動官方 XPU 生圖流程；既有設定、模型、快取及 7862 埠沿用。原 CPU-only 啟動流程由此取代，不再保留第二個 Intel BAT。GPU 失敗的 CPU 自動退回與顯式 CPU 選項仍保留。完整說明見 [`INTEL_ARC_SETUP.md`](./INTEL_ARC_SETUP.md)。
 
 兩種版本都保留 Forge Neo 原本的安裝體驗：首次啟動會先以專案內的 `uv` 準備固定版本 Python 3.13.12，再建立對應的虛擬環境，並由 Forge Neo 安裝器自動安裝 PyTorch、核心相依套件與插件相依套件。它不會修改系統 Python，也不會自動安裝顯示卡驅動程式或 Stable Diffusion 主模型。
 

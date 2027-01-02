@@ -58,6 +58,7 @@ class GGUFReloadTests(unittest.TestCase):
             return ParameterGGUF(torch.from_numpy(raw.copy()),tensor_type=gguf.GGMLQuantizationType.Q4_0,
                                  tensor_shape=torch.Size((2,32)))
         module=types.ModuleType('backend.operations');module.ForgeOperationsGGUF=ops
+        module.ForgeOperations=types.SimpleNamespace(Embedding=type('Embedding',(torch.nn.Embedding,),{}))
         with patch.dict(sys.modules,{'backend.operations':module}):
             standard=torch.nn.Linear(32,2,bias=False,device='meta')
             with redirect_stdout(io.StringIO()):load_state_dict(standard,{'weight':parameter()})

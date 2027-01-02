@@ -9,7 +9,7 @@ import tempfile
 
 from modules_forge.forge_version import settings_version_uid
 
-TORCH = '2.14.1+xpu'
+TORCH = '2.16.0+xpu'
 VISION = '0.29.1+xpu'
 PROFILES = {'official': ('venv-xpu-official', 7862)}
 
@@ -128,12 +128,15 @@ def command_args(root, state, profile, extra):
     for arg in extra:
         if any(arg == name or arg.startswith(name + '=') for name in protected):
             raise ValueError(f'{arg} would invalidate the isolated XPU comparison profile')
-    args = ['--disable-sage', '--disable-flash', '--bf16-unet', '--fp32-vae', '--autolaunch',
+    args = ['--disable-sage', '--disable-flash', '--bf16-unet', '--autolaunch',
             '--port', str(PROFILES[profile][1]), '--data-dir', str(state), '--ui-settings-file', str(state / 'config.json'),
             '--ui-config-file', str(state / 'ui-config.json')]
     # Share model weights (including the user's existing models junction), not settings/packages.
     if not any(x == '--model-ref' or x.startswith('--model-ref=') for x in extra):
         args += ['--model-ref', str(Path(root) / 'models')]
+    # BF16 VAE keeps large decodes in VRAM on Arc; an explicit VAE precision still wins.
+    if not any(x in ('--fp32-vae', '--fp16-vae', '--bf16-vae') for x in extra):
+        args.append('--bf16-vae')
     styles = state / 'styles.csv'
     return args + ['--styles-file', str(styles)] + list(extra)
 
