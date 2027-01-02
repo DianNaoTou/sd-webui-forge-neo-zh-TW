@@ -423,12 +423,7 @@ def create_ui():
                 fn=progress.restore_progress,
                 _js="restoreProgressTxt2img",
                 inputs=[dummy_component],
-                outputs=[
-                    output_panel.gallery,
-                    output_panel.generation_info,
-                    output_panel.infotext,
-                    output_panel.html_log,
-                ],
+                outputs=txt2img_args["outputs"],
                 show_progress=False,
             )
 
@@ -780,12 +775,7 @@ def create_ui():
                 fn=progress.restore_progress,
                 _js="restoreProgressImg2img",
                 inputs=[dummy_component],
-                outputs=[
-                    output_panel.gallery,
-                    output_panel.generation_info,
-                    output_panel.infotext,
-                    output_panel.html_log,
-                ],
+                outputs=img2img_args["outputs"],
                 show_progress=False,
             )
 

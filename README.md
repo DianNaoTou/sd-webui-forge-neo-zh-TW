@@ -12,9 +12,9 @@
 
 ## 版本與下載
 
-目前測試分支版本為 **2.34-dnt.1-test.5**（`neo-test`），補齊介面中漏翻的繁體中文，並合併上游 3 個修正，Intel 與 NVIDIA 的套件和設定不變。[更新說明](docs/releases/2.34-dnt.1-test.5.md)
+目前測試分支版本為 **2.35-dnt.1-test.1**（`neo-test`），同步上游 Forge Neo 2.35，新增「預測快取」加速模式與批次提示詞編碼，並修正影片後的參數錯位。Intel 與 NVIDIA 的套件不變。[更新說明](docs/releases/2.35-dnt.1-test.1.md)
 
-- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.34-dnt.1-test.5/neo-test.zip)
+- [下載測試版 neo-test.zip（含 Git，可更新）](https://github.com/DianNaoTou/sd-webui-forge-neo-zh-TW/releases/download/2.35-dnt.1-test.1/neo-test.zip)
 
 目前正式發布版本：**2.34-DNT**（上游 Forge Neo 2.34），新增預設編輯器，並更新提示詞外掛與台灣用語。
 
@@ -25,7 +25,7 @@
 
 新版 **Release 附件 `neo.zip`** 包含 Git 資訊；安裝 Git 後，在解壓的專案資料夾執行 `git pull` 即可更新正式分支 `neo`。GitHub 的 Source code ZIP／Code → Download ZIP 仍不包含 Git 資訊，舊 ZIP 不會自動取得此功能。已有安裝請使用原有 Git 更新方式，不要用 ZIP 覆蓋個人模型或設定。
 
-[版本選擇與更新方式](./RELEASES.md) ｜ [本次測試版更新](./docs/releases/2.34-dnt.1-test.5.md) ｜ [完整更新紀錄](./CHANGELOG.md)
+[版本選擇與更新方式](./RELEASES.md) ｜ [本次測試版更新](./docs/releases/2.35-dnt.1-test.1.md) ｜ [完整更新紀錄](./CHANGELOG.md)
 
 Intel B580 高解析度修復仍可能較慢，連續生成的 OOM／DEVICE_LOST 保留為已知限制。本次簡單實測通過不代表所有模型、尺寸與顯示卡皆已驗證。
 

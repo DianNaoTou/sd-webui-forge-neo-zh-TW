@@ -125,8 +125,23 @@ class SpectrumTests(unittest.TestCase):
                 ['process_before_every_sampling'], {'SpectrumNode': node}, class_name='SpectrumForForge')
         p = types.SimpleNamespace(txt2img_upscale=True, hr_second_pass_steps=0, steps=20,
             sd_model=types.SimpleNamespace(forge_objects=types.SimpleNamespace(unet=object())), extra_generation_params={})
-        ns['process_before_every_sampling'](None, p, True, *range(7))
+        fields = dict(spectrum_fields=tuple('abcdefg'), forecast_fields=('threshold', 'start', 'end', 'skip'))
+        script = types.SimpleNamespace(**fields)
+        args = (*range(7), 'Spectrum', 0.2, 0.15, 0.9, 2)
+        ns['process_before_every_sampling'](script, p, True, *args)
         self.assertEqual(node.patch.call_args.args[1], 20)
+        self.assertEqual(node.patch.call_args.args[2:], tuple(range(7)))
         p.hr_second_pass_steps = 10
-        ns['process_before_every_sampling'](None, p, True, *range(7))
+        ns['process_before_every_sampling'](script, p, True, *args)
         self.assertEqual(node.patch.call_args.args[1], 10)
+
+        # Forecast Cache patches the sampler and leaves the Spectrum UNet wrapper out.
+        cache = Mock()
+        ns['ForecastCache'] = cache
+        node.reset_mock()
+        p.sampler, p.extra_generation_params = object(), {}
+        ns['process_before_every_sampling'](script, p, True, *range(7), 'Forecast Cache', 0.2, 0.15, 0.9, 2)
+        cache.assert_called_once_with(0.2, 0.15, 0.9, 2)
+        cache.return_value.patch.assert_called_once_with(p.sampler)
+        node.patch.assert_not_called()
+        self.assertEqual(p.extra_generation_params, {'threshold': 0.2, 'start': 0.15, 'end': 0.9, 'skip': 2, 'Spectrum Mode': 'Forecast Cache'})

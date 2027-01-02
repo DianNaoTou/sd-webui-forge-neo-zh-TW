@@ -9889,5 +9889,19 @@
   "Reference Code for Qwen Image": "Qwen Image 參考程式碼",
   "Reference Code for Lumina": "Lumina 參考程式碼",
   "Reference Code for Z-Image": "Z-Image 參考程式碼",
-  "Reference Code for Wan 2.2": "Wan 2.2 參考程式碼"
+  "Reference Code for Wan 2.2": "Wan 2.2 參考程式碼",
+  "Forecast Cache": "預測快取",
+  "Reuse Threshold": "重複使用門檻",
+  "higher = more speed & less accurate": "數值越高越快，但越不準確",
+  "Max Skip": "最多略過步數",
+  "higher = skip more steps": "數值越高，略過的步數越多",
+  "Batch Prompt Encoding": "批次提示詞編碼",
+  "(encode multiple prompts at once before sampling)": "（採樣前一次編碼多組提示詞）",
+  "(currently support Scripts [e.g. Prompt Matrix] only)": "（目前只支援腳本，例如提示詞矩陣）",
+  "(Keep comments in infotext and prompt-based settings)": "（在圖片資訊和以提示詞命名的設定中保留註解）",
+  "Image Quality": "圖片品質",
+  "Lossless Format": "無損格式",
+  "Hires. Fix Resize Mode": "高解析度修復縮放模式",
+  "(for when hires pass dimension is different from txt2img pass dimension)": "（用於高解析度修復與文生圖的長寬比例不同時）",
+  "(latent resize always uses \"Just Resize\")": "（潛空間縮放一律使用「拉伸」）"
 }

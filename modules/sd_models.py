@@ -131,8 +131,9 @@ def setup_model():
     os.makedirs(model_path, exist_ok=True)
 
 
-def checkpoint_tiles(use_short=False):
-    checkpoints = sorted(checkpoints_list.values(), key=lambda info: model_path_sort_key(info.filename))
+def checkpoint_titles(use_short=False) -> list[str]:
+    with checkpoints_lock:
+        checkpoints = sorted(checkpoints_list.values(), key=lambda info: model_path_sort_key(info.filename))
     return [info.short_title if use_short else info.name for info in checkpoints]
 
 
@@ -290,8 +291,8 @@ def unload_model_weights(*args, **kwargs):
     model_data.sd_model = FakeInitialModel()
     model_data.forge_hash = ""
 
-    memory_management.soft_empty_cache()
     gc.collect()
+    memory_management.soft_empty_cache()
 
 
 def list_loaded_weights():
@@ -355,8 +356,8 @@ def forge_model_reload():
         model_data.sd_model = None
         model_data.forge_hash = ""
         memory_management.unload_all_models()
-        memory_management.soft_empty_cache()
         gc.collect()
+        memory_management.soft_empty_cache()
 
     timer.record("unload existing model")
 
@@ -409,3 +410,6 @@ def forge_model_reload():
     model_data.forge_hash = current_hash
 
     return sd_model, True
+
+
+checkpoint_tiles = checkpoint_titles

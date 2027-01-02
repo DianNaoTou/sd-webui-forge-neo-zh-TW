@@ -13,6 +13,7 @@ import math
 from pathlib import Path
 import sys
 import types
+from typing import Optional
 import unittest
 from unittest.mock import Mock, patch
 
@@ -99,7 +100,8 @@ class OverrideTests(unittest.TestCase):
         opts.forge_additional_modules = opts.data['forge_additional_modules']
         set_config = Mock()
         sd_vae = types.SimpleNamespace(vae_dict={'old': 'old'}, reload_vae_weights=Mock(return_value=True), restore_vae_weights=Mock())
-        ns = dict(StableDiffusionProcessing=object, Processed=object, opts=opts,
+        ns = dict(StableDiffusionProcessing=object, Processed=object, Optional=Optional, opts=opts,
+                  conditioning_batch=types.SimpleNamespace(ConditioningBatch=object),
                   shared=types.SimpleNamespace(opts=opts), sd_vae=sd_vae, set_config=set_config,
                   sd_models=types.SimpleNamespace(checkpoint_aliases={}),
                   manage_model_and_prompt_cache=Mock(), sd_samplers=types.SimpleNamespace(fix_p_invalid_sampler_and_scheduler=Mock()),
